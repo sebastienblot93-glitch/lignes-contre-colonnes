@@ -107,6 +107,7 @@ button{cursor:pointer}
 .gocard.wide .intro{grid-column:1/-1}.gocard.wide .err{grid-column:1/-1;min-height:0}.gocard.wide .err:empty{display:none}
 .gocard .intro p{margin-top:4px}
 .solo{margin-top:clamp(28px,4vw,44px)}
+.duo-intro{color:var(--on-felt2);margin:-6px 0 14px}
 .solo h2{font-size:26px}
 .solo>p{color:var(--on-felt2);margin:6px 0 14px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
@@ -129,6 +130,7 @@ button{cursor:pointer}
 .rank{margin:0;padding:0;list-style:none;display:grid;gap:2px;counter-reset:r}
 .rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 6px;border-radius:8px;font-size:15px;counter-increment:r}
 .rank li::before{content:counter(r);color:var(--soft);font-size:13px;text-align:right}
+.rank li.empty{display:block;padding:5px 0}.rank li.empty::before{content:none}
 .rank li.me{background:var(--a-bg)}
 .rank li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank time,.day time{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -148,27 +150,14 @@ button{cursor:pointer}
   <div class="wrap">
     <div class="hero">
       <div>
-        <h1>Un sudoku à deux, chacun sa moitié des indices</h1>
-        <p>Vos chiffres de départ sont répartis en deux fiches secrètes. Pour remplir la grille commune, il faudra se comprendre avec presque rien : « OK » ou « problème ».</p>
+        <h1>Du sudoku, seul ou à deux</h1>
+        <p>Dix niveaux de sudoku classique, chronométrés, avec ton historique jour après jour. Et à deux, un sudoku coopératif où chacun garde la moitié des indices secrète.</p>
         <div class="roles"><span class="chip A"><i></i>A · gardien des lignes</span><span class="chip B"><i></i>B · gardien des colonnes</span></div>
       </div>
       <div class="hero-board"><div class="board" id="heroBoard" role="img" aria-label="Une grille de sudoku tirée au hasard"></div><small>Touche la grille pour en tirer une autre</small></div>
     </div>
-    <section class="modes" aria-labelledby="mh">
-      <h2 id="mh">À deux : choisis un mode</h2>
-      <div class="mgrid" id="modes"></div>
-      <div class="go">
-        <div class="gocard wide" id="onlineCard">
-          <div class="intro"><h3>Jouer à deux, chacun chez soi</h3><p>Crée un salon et envoie le code à ton partenaire, ou rejoins le sien.</p></div>
-          <input class="field pseudo" id="name" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname" aria-label="Ton pseudo">
-          <button class="btn main" id="bCreate">Créer un salon</button>
-          <div class="row"><input class="field code" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Code du salon"><button class="btn" id="bJoin">Rejoindre</button></div>
-          <p class="err" id="lobbyErr"></p>
-        </div>
-      </div>
-    </section>
     <section class="solo" aria-labelledby="sh">
-      <h2 id="sh">Ou seul : sudoku classique</h2>
+      <h2 id="sh">Seul : sudoku classique</h2>
       <p>Dix niveaux, du débutant à l'extrême. Chaque grille a une seule solution et se résout par logique, sans jamais deviner.</p>
       <div class="who-solo" id="soloWho"><label for="soloName">Ton pseudo</label><input class="field pseudo" id="soloName" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname"><span id="soloWhoNote">Chaque grille terminée s'ajoute à ton historique du jour.</span></div>
       <div class="sgrid" id="soloLevels"></div>
@@ -180,6 +169,20 @@ button{cursor:pointer}
           <div><h4 id="scMeTitle">Ton historique</h4><div id="scMe"></div></div>
         </div>
         <p class="sc-note">Temps mesurés par le serveur, du début à la fin de la grille. Chaque indice ajoute 30 s. Un même pseudo réunit tous ses temps, jour après jour.</p>
+      </div>
+    </section>
+    <section class="modes" aria-labelledby="mh">
+      <h2 id="mh">Ou à deux : Lignes contre colonnes</h2>
+      <p class="duo-intro">Un sudoku coopératif où chacun garde la moitié des indices. Choisis un mode, puis crée un salon.</p>
+      <div class="mgrid" id="modes"></div>
+      <div class="go">
+        <div class="gocard wide" id="onlineCard">
+          <div class="intro"><h3>Jouer à deux, chacun chez soi</h3><p>Crée un salon et envoie le code à ton partenaire, ou rejoins le sien.</p></div>
+          <input class="field pseudo" id="name" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname" aria-label="Ton pseudo">
+          <button class="btn main" id="bCreate">Créer un salon</button>
+          <div class="row"><input class="field code" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Code du salon"><button class="btn" id="bJoin">Rejoindre</button></div>
+          <p class="err" id="lobbyErr"></p>
+        </div>
       </div>
     </section>
   </div>
@@ -332,10 +335,10 @@ button{cursor:pointer}
   <div class="wrap">
     <h2>Les règles</h2>
     <div class="rgrid">
+      <div><h3>En solo</h3><p>Sudoku classique : chaque ligne, chaque colonne et chaque région 3×3 contient une fois les chiffres de 1 à 9. Dix niveaux, classés selon la technique la plus avancée dont la grille a besoin ; aucune ne demande de deviner.</p></div>
       <div><h3>Mise en place</h3><p>Les chiffres de départ d'un sudoku sont partagés entre deux fiches secrètes, plus quelques-uns posés d'office sur la grille selon le mode. Ensemble, ils donnent une solution unique ; une fiche seule ne suffit jamais.</p></div>
       <div><h3>À ton tour, une action</h3><ul><li><b>Poser</b> un chiffre, jamais un chiffre de ta fiche : c'est à l'autre de le trouver.</li><li><b>Question</b> : « y a-t-il un 7 dans cette ligne (ou colonne) sur ta fiche ? »</li><li><b>Effacer</b> un chiffre posé, ou <b>passer</b>.</li></ul></div>
       <div><h3>La réponse</h3><p>A ne vérifie que les lignes de sa fiche, B que les colonnes. « Problème » si le chiffre y figure déjà ailleurs, ou si la fiche prévoit autre chose dans cette case. Chaque problème coûte un jeton.</p></div>
-      <div><h3>En solo</h3><p>Sudoku classique : chaque ligne, chaque colonne et chaque région 3×3 contient une fois les chiffres de 1 à 9. Dix niveaux, classés selon la technique la plus avancée dont la grille a besoin ; aucune ne demande de deviner.</p></div>
       <div><h3>Fin de partie</h3><p>Grille complète : vous gagnez. Plus de jetons : vous perdez. Selon le mode, terminer une région 3×3 rend un jeton. Un « OK » ne prouve rien d'autre que l'absence de contradiction.</p></div>
     </div>
     <table class="mt stack" id="modeTable"><caption>Les cinq modes</caption><thead><tr><th>Mode</th><th>Cases de l'autre</th><th>Chiffres secrets / posés d'office</th><th>Jetons / questions</th><th>Région terminée</th></tr></thead><tbody></tbody></table>

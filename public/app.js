@@ -85,7 +85,7 @@
   };
   function rankHTML(list) {
     const me = myName().toLowerCase();
-    if (!list || !list.length) return '<li class="empty" style="display:block">Aucun temps pour l’instant.</li>';
+    if (!list || !list.length) return '<li class="empty">Aucun temps pour l’instant.</li>';
     return list.map(r => `<li class="${r.pseudo.toLowerCase() === me ? 'me' : ''}"><b>${esc(r.pseudo)}</b><time>${fmt(r.ms)}${r.hints ? `<small>${r.hints} ind.</small>` : ''}</time></li>`).join('');
   }
   async function loadBoard() {
@@ -94,7 +94,7 @@
     $('scLevels').innerHTML = SOLO.LEVELS.map(x => `<button role="tab" data-sclv="${x.id}" aria-selected="${x.id === lv}" title="${esc(x.name)}">${x.id}</button>`).join('');
     const b = await getJSON('/api/scores/level/' + lv);
     if (scLevel() !== lv) return;
-    $('scToday').innerHTML = b ? rankHTML(b.today) : '<li class="empty" style="display:block">Classement indisponible.</li>';
+    $('scToday').innerHTML = b ? rankHTML(b.today) : '<li class="empty">Classement indisponible.</li>';
     $('scAll').innerHTML = b ? rankHTML(b.all) : '';
   }
   async function loadPlayer() {
