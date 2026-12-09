@@ -43,6 +43,7 @@ async function api(req, res, p) {
       }
       if (p === '/api/solo/finish') { const r = await scores.finish(body); return json(res, r.error ? 400 : 200, r); }
     } else if (req.method === 'GET') {
+      if (p === '/api/scores/top') return json(res, 200, await scores.top());
       let m = /^\/api\/scores\/level\/(\d{1,2})$/.exec(p);
       if (m && +m[1] >= 1 && +m[1] <= 10) return json(res, 200, await scores.board(+m[1]));
       m = /^\/api\/scores\/player\/(.{1,60})$/.exec(p);

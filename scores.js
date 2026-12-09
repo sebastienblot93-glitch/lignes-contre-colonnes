@@ -62,6 +62,14 @@ function memoryStore() {
       return { today: n(best(r => r.day === day, level)), all: n(best(() => true, level)) };
     },
     async player(key) { return rows.filter(r => r.pseudo_key === key).sort((a, b) => b.created_at - a.created_at).slice(0, 300); },
+    async top() {
+      const by = new Map();
+      for (const r of rows) {
+        const b = by.get(r.pseudo_key);
+        if (!b || r.level > b.level || (r.level === b.level && r.ms < b.ms)) by.set(r.pseudo_key, { ...r, pseudo: b && b.created_at > r.created_at ? b.pseudo : r.pseudo });
+      }
+      return [...by.values()].sort((a, b) => b.level - a.level || a.ms - b.ms).slice(0, 10).map(r => ({ pseudo: r.pseudo, level: r.level, ms: r.ms }));
+    },
   };
 }
 
@@ -95,6 +103,13 @@ function pgStore(url) {
     async rank(level, day, ms, key) {
       const [t, a] = await Promise.all([pool.query(rankSql('AND day = $4'), [level, ms, key, day]), pool.query(rankSql(''), [level, ms, key])]);
       return { today: t.rows[0].r, all: a.rows[0].r };
+    },
+    async top() {
+      const q = await pool.query(`WITH best AS (
+          SELECT DISTINCT ON (pseudo_key) pseudo_key, level, ms FROM solo_scores ORDER BY pseudo_key, level DESC, ms ASC),
+        names AS (SELECT DISTINCT ON (pseudo_key) pseudo_key, pseudo FROM solo_scores ORDER BY pseudo_key, created_at DESC)
+        SELECT n.pseudo, b.level, b.ms FROM best b JOIN names n USING (pseudo_key) ORDER BY b.level DESC, b.ms ASC LIMIT 10`);
+      return q.rows;
     },
     async player(key) {
       const q = await pool.query(`SELECT pseudo, level, ms, raw_ms, hints, to_char(day, 'YYYY-MM-DD') AS day, created_at
@@ -142,6 +157,8 @@ async function finish({ token, grid, pseudo, hints }) {
   return { ok: true, saved: true, level: t.l, ms, raw, hints: h, day, rank, record: hist.records[t.l] === ms };
 }
 async function board(level) { await ready; return { level, day: dayOf(new Date()), ...(await store.board(level, dayOf(new Date()))) }; }
+// Classement général : le niveau le plus difficile réussi, puis le meilleur temps à ce niveau.
+async function top() { await ready; return { list: await store.top() }; }
 async function player(pseudo) {
   const name = cleanPseudo(pseudo);
   if (!name) return { error: 'Pseudo manquant.' };
@@ -149,4 +166,4 @@ async function player(pseudo) {
   return summarize(await store.player(keyOf(name)));
 }
 
-module.exports = { startGame, finish, board, player, HINT_PENALTY, dayOf, keyOf, readToken, validGrid, storeKind: () => store.kind };
+module.exports = { startGame, finish, board, player, top, HINT_PENALTY, dayOf, keyOf, readToken, validGrid, storeKind: () => store.kind };

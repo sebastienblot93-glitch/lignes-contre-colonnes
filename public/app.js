@@ -67,7 +67,7 @@
       const v = inp.value.slice(0, 20);
       document.querySelectorAll('.pseudo').forEach(o => { if (o !== inp) o.value = v; });
       store.name = v.trim(); save();
-      clearTimeout(S.nameTimer); S.nameTimer = setTimeout(loadPlayer, 600);
+      clearTimeout(S.nameTimer); S.nameTimer = setTimeout(() => { loadPlayer(); loadTop(); loadBoard(); }, 600);
     });
   });
   if (!ONLINE) {
@@ -77,7 +77,7 @@
   if (!ONLINE) $('onlineCard').innerHTML = '<div class="intro"><h3>Jouer à deux, chacun chez soi</h3><p>Le jeu à deux se joue sur la version en ligne : chacun ouvre le site sur son appareil.</p></div><a class="btn main" href="https://lignes-contre-colonnes.onrender.com">Ouvrir le jeu en ligne</a>';
 
   // ---------- Classements et historique ----------
-  const scLevel = () => store.scoreLevel || store.soloLevel || 1;
+  const scLevel = () => store.scoreLevel || 10; // par défaut, le niveau le plus difficile
   const frDay = d => {
     const today = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
     if (d === today) return "Aujourd'hui";
@@ -91,11 +91,22 @@
   async function loadBoard() {
     if (!ONLINE) return;
     const lv = scLevel();
-    $('scLevels').innerHTML = SOLO.LEVELS.map(x => `<button role="tab" data-sclv="${x.id}" aria-selected="${x.id === lv}" title="${esc(x.name)}">${x.id}</button>`).join('');
+    $('scLevels').innerHTML = SOLO.LEVELS.slice().reverse().map(x => `<button role="tab" data-sclv="${x.id}" aria-selected="${x.id === lv}" title="${esc(x.name)}">${x.id}</button>`).join('');
+    const lvName = (SOLO.LEVELS.find(x => x.id === lv) || {}).name;
+    $('scTodayTitle').textContent = `Aujourd'hui · ${lvName}`;
+    $('scAllTitle').textContent = `Meilleurs temps · ${lvName}`;
     const b = await getJSON('/api/scores/level/' + lv);
     if (scLevel() !== lv) return;
     $('scToday').innerHTML = b ? rankHTML(b.today) : '<li class="empty">Classement indisponible.</li>';
     $('scAll').innerHTML = b ? rankHTML(b.all) : '';
+  }
+  async function loadTop() {
+    if (!ONLINE) return;
+    const t = await getJSON('/api/scores/top');
+    const me = myName().toLowerCase();
+    const name = id => (SOLO.LEVELS.find(x => x.id === id) || {}).name;
+    $('scGen').innerHTML = !t ? '<li class="empty">Classement indisponible.</li>' : !t.list.length ? '<li class="empty">Aucune grille terminée pour l’instant : à toi d’ouvrir le classement.</li>'
+      : t.list.map(r => `<li class="${r.pseudo.toLowerCase() === me ? 'me' : ''}"><b>${esc(r.pseudo)}</b><span class="lv">${r.level}. ${esc(name(r.level))}</span><time>${fmt(r.ms)}</time></li>`).join('');
   }
   async function loadPlayer() {
     if (!ONLINE) return;
@@ -106,7 +117,7 @@
     if (myName() !== me) return;
     if (!h || !h.days || !h.days.length) { $('scMe').innerHTML = '<p class="empty">Aucune grille terminée pour l’instant.</p>'; return; }
     const lvName = id => (SOLO.LEVELS.find(x => x.id === id) || {}).name;
-    $('scMe').innerHTML = `<div class="recs">${Object.entries(h.records).map(([k, ms]) => `<span>Niv. ${k} : ${fmt(ms)}</span>`).join('')}</div>` +
+    $('scMe').innerHTML = `<div class="recs">${Object.entries(h.records).sort((a, b) => b[0] - a[0]).map(([k, ms]) => `<span>Niv. ${k} : ${fmt(ms)}</span>`).join('')}</div>` +
       h.days.slice(0, 30).map((d, k) => `<details class="day" ${k === 0 ? 'open' : ''}><summary><b>${esc(frDay(d.day))}</b><span>${d.count} grille${d.count > 1 ? 's' : ''} · <time>${fmt(d.total)}</time></span></summary>
         <ul>${d.games.map(g => `<li><span>${g.level}. ${esc(lvName(g.level))}${g.hints ? ` · ${g.hints} ind.` : ''}</span><time>${fmt(g.ms)}</time></li>`).join('')}</ul></details>`).join('');
   }
@@ -120,7 +131,7 @@
     document.querySelectorAll('[data-only=solo]').forEach(el => { el.hidden = !S.solo; });
     if (screen === 'game' && S.net) $('sRoomBox').hidden = false;
     $('rules').hidden = screen !== 'lobby';
-    if (screen === 'lobby') { loadBoard(); loadPlayer(); }
+    if (screen === 'lobby') { loadTop(); loadBoard(); loadPlayer(); }
   }
 
   // ---------- Vue courante ----------

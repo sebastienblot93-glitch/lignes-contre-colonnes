@@ -145,6 +145,11 @@ button{cursor:pointer}
 .recs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .recs span{font-size:12px;background:var(--card2);border-radius:6px;padding:2px 7px;white-space:nowrap}
 .sc-note{margin:0;font-size:13px;color:var(--soft)}
+.sc-gen{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sc-gen h3,.sc-top h3{font-size:20px}
+.rank.gen{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:18px}
+.rank.gen li{grid-template-columns:2em minmax(0,1fr) auto auto}
+.lv{font-size:12px;font-weight:500;border-radius:6px;padding:2px 7px;background:var(--b-bg);color:var(--b-ink);white-space:nowrap}
 </style>
 <main id="lobby" class="band lobby">
   <div class="wrap">
@@ -162,10 +167,15 @@ button{cursor:pointer}
       <div class="who-solo" id="soloWho"><label for="soloName">Ton pseudo</label><input class="field pseudo" id="soloName" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname"><span id="soloWhoNote">Chaque grille terminée s'ajoute à ton historique du jour.</span></div>
       <div class="sgrid" id="soloLevels"></div>
       <div class="scores" id="scores">
-        <div class="sc-top"><h3>Classements</h3><div class="chips" id="scLevels" role="tablist" aria-label="Niveau"></div></div>
+        <div class="sc-gen">
+          <h3>Classement général</h3>
+          <p class="sc-note">Le niveau le plus difficile réussi d'abord, puis le meilleur temps à ce niveau.</p>
+          <ol class="rank gen" id="scGen"></ol>
+        </div>
+        <div class="sc-top"><h3>Par niveau</h3><div class="chips" id="scLevels" role="tablist" aria-label="Niveau, du plus difficile au plus facile"></div></div>
         <div class="sc-cols">
-          <div><h4>Aujourd'hui</h4><ol class="rank" id="scToday"></ol></div>
-          <div><h4>Meilleurs temps</h4><ol class="rank" id="scAll"></ol></div>
+          <div><h4 id="scTodayTitle">Aujourd'hui</h4><ol class="rank" id="scToday"></ol></div>
+          <div><h4 id="scAllTitle">Meilleurs temps</h4><ol class="rank" id="scAll"></ol></div>
           <div><h4 id="scMeTitle">Ton historique</h4><div id="scMe"></div></div>
         </div>
         <p class="sc-note">Temps mesurés par le serveur, du début à la fin de la grille. Chaque indice ajoute 30 s. Un même pseudo réunit tous ses temps, jour après jour.</p>

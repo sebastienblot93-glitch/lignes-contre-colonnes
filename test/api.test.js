@@ -53,6 +53,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(b.body.all.some(r => r.pseudo.toLowerCase() === pseudo.toLowerCase()));
     assert.strictEqual(b.body.today.filter(r => r.pseudo.toLowerCase() === pseudo.toLowerCase()).length, 1, 'un pseudo apparaît une fois, avec son meilleur temps');
 
+    const top = await get('/api/scores/top');
+    assert.strictEqual(top.status, 200);
+    const mine = top.body.list.find(r => r.pseudo.toLowerCase() === pseudo.toLowerCase());
+    assert.ok(mine && mine.level === 3, 'classement général : niveau le plus difficile réussi');
+    for (let k = 1; k < top.body.list.length; k++) assert.ok(top.body.list[k - 1].level >= top.body.list[k].level, 'trié du plus difficile au plus facile');
+
     const anon = await post('/api/solo/start', { level: 1 });
     const fa = await post('/api/solo/finish', { token: anon.body.token, grid: L.solve(anon.body.givens, 1).first, pseudo: '' });
     assert.strictEqual(fa.body.saved, false);

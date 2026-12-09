@@ -65,6 +65,7 @@ Chaque partie solo est chronométrée par le serveur : au début, il remet un je
 le temps. Chaque indice ajoute 30 s. Le temps est enregistré au pseudo choisi, avec le jour
 (heure de Paris). Un même pseudo, quelle que soit la casse, réunit tous ses temps.
 
+- `GET /api/scores/top` : classement général, du niveau le plus difficile réussi au plus facile, puis par temps.
 - `GET /api/scores/level/:niveau` : meilleurs temps du jour et de tous les temps (un temps par pseudo).
 - `GET /api/scores/player/:pseudo` : historique jour par jour et record par niveau.
 
