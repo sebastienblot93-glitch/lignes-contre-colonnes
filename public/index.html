@@ -3,213 +3,254 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lignes contre colonnes</title>
-<meta name="claude:search" content="Jeu de sudoku coopératif pour deux joueurs : chacun garde une fiche secrète de chiffres, l'un répond pour les lignes, l'autre pour les colonnes, par OK ou problème. Cinq modes de difficulté, notes au crayon, journal des réponses, plus un sudoku solo classique en trois niveaux. Plateau blanc sur tapis de jeu vert, dans l'esprit de Hanabi.">
-<meta name="description" content="Un sudoku à deux où chacun garde la moitié des indices.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='6' fill='%2322302d'/%3E%3Cg fill='%23fff'%3E%3Crect x='2' y='2' width='8' height='8' rx='2'/%3E%3Crect x='11' y='2' width='8' height='8'/%3E%3Crect x='20' y='2' width='8' height='8' rx='2'/%3E%3Crect x='2' y='11' width='8' height='8'/%3E%3Crect x='11' y='11' width='8' height='8'/%3E%3Crect x='20' y='11' width='8' height='8'/%3E%3Crect x='2' y='20' width='8' height='8' rx='2'/%3E%3Crect x='11' y='20' width='8' height='8'/%3E%3Crect x='20' y='20' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<title>Lignes contre colonnes · Sudoku</title>
+<meta name="claude:search" content="Site de sudoku : grille classique en dix niveaux (0 à 9) avec chrono, compteur d'erreurs, notes, indices et classements par pseudo et par jour. Un onglet propose un sudoku coopératif à deux en ligne, où chacun garde une fiche secrète et répond pour les lignes ou les colonnes. Présentation sobre en blanc et bleu, comme les sites de sudoku habituels.">
+<meta name="description" content="Sudoku en ligne gratuit : 10 niveaux, chrono, classements. Et un sudoku coopératif à deux.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='6' fill='%23344861'/%3E%3Cg fill='%23fff'%3E%3Crect x='2' y='2' width='8' height='8' rx='2'/%3E%3Crect x='11' y='2' width='8' height='8'/%3E%3Crect x='20' y='2' width='8' height='8' rx='2'/%3E%3Crect x='2' y='11' width='8' height='8'/%3E%3Crect x='11' y='11' width='8' height='8'/%3E%3Crect x='20' y='11' width='8' height='8'/%3E%3Crect x='2' y='20' width='8' height='8' rx='2'/%3E%3Crect x='11' y='20' width='8' height='8'/%3E%3Crect x='20' y='20' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-/* VOICE: un jeu de société posé sur la table, chaleureux et net
-   IDEA: le plateau imprimé, deux fiches secrètes, des jetons en carton sur un tapis de feutre
-   PICTURE: la grille commune, grande ; A = rayures horizontales ambre, B = rayures verticales corail
-   COLOUR and TYPE: feutre vert profond, plateau blanc, ambre et corail ; Fredoka pour titres et chiffres, Rubik pour le texte
-   LAYOUT: accueil = titre + croisement lignes/colonnes + modes ; partie = plateau à gauche, actions à droite */
-:root{color-scheme:light dark;--felt:light-dark(#14594f,#0c302b);--felt2:light-dark(#0e463e,#08221e);--on-felt:#f3f7f4;--on-felt2:light-dark(#bfd8d1,#9db9b2);--bg:light-dark(#f4f6f3,#101614);--card:light-dark(#ffffff,#18211f);--card2:light-dark(#f1f4f2,#202b28);--ink:light-dark(#1b2422,#e8eee9);--soft:light-dark(#5b6864,#9aa8a3);--line:light-dark(#dde3e0,#2a3633);--thick:light-dark(#22302d,#8c9b96);--a:#f2b632;--a-ink:light-dark(#8a6414,#dcbb6e);--a-bg:light-dark(#fdf1d3,#3a2c08);--b:#ff6b5a;--b-ink:light-dark(#9c4a3d,#d9a196);--b-bg:light-dark(#ffe3df,#40140f);--ok:light-dark(#1f7a4d,#6fd49c);--ko:light-dark(#c4362a,#ff9184);--hl:light-dark(#eef3f1,#1f2b28);--secret:light-dark(#eef2f0,#222c29);--solo-ink:light-dark(#1d6a5e,#8fd1c2);--secret-ink:light-dark(#4f5c58,#a9b7b2)}
+/* VOICE: un site de sudoku ordinaire et soigné, sans décor
+   IDEA: la grille imprimée d'un cahier de jeux
+   PICTURE: la grille, grande, dès l'ouverture de la page ; le chrono juste à côté
+   COLOUR and TYPE: blanc, encre bleu ardoise, bleu vif pour tes chiffres ; police système
+   LAYOUT: barre de niveaux, grille à gauche, chrono et outils à droite, classements en dessous */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111418);--bg2:light-dark(#f4f6fa,#181c22);--card:light-dark(#ffffff,#1a1f26);--ink:light-dark(#344861,#dfe5ee);--ink2:light-dark(#6e7c8f,#97a3b4);--line:light-dark(#c4cddb,#384252);--thick:light-dark(#344861,#9aa8bd);--accent:light-dark(#2f63c9,#7aa5ff);--accent-bg:light-dark(#e8effb,#1d2a40);--sel:light-dark(#bbdefb,#284a72);--hl:light-dark(#e2ebf3,#1f2834);--same:light-dark(#c3d7ea,#2c3e57);--err:light-dark(#e5484d,#ff7b7f);--err-bg:light-dark(#f7d6d7,#4a2023);--ok:light-dark(#1d7f50,#5fd398);--a:#d9a520;--a-ink:light-dark(#8a6414,#dcbb6e);--a-bg:light-dark(#fbf0d2,#3a2e0e);--b:#dc6f5c;--b-ink:light-dark(#9c4a3d,#d9a196);--b-bg:light-dark(#fbe3de,#3f1f1a);--secret:light-dark(#eef1f5,#222934);--secret-ink:light-dark(#56657a,#a7b2c2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Rubik,sans-serif;font-weight:600;margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:600}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
-.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
-.wrap{max-width:1040px;margin:0 auto}
-.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--thick);background:var(--card);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.btn.main{background:var(--thick);color:var(--card)}
-.btn.ghost{border-color:transparent;background:transparent}
-.btn:disabled{opacity:.4;cursor:default}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap}
-.chip i{width:22px;height:22px;border-radius:50%;display:block;flex:none}
-.chip.A{background:var(--a);color:#3d2900}.chip.A i{background:repeating-linear-gradient(0deg,#3d2900 0 2px,transparent 2px 6px)}
-.chip.B{background:var(--b);color:#4a0f08}.chip.B i{background:repeating-linear-gradient(90deg,#4a0f08 0 2px,transparent 2px 6px)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 max(4vw,14px)}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--bg2)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.main:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:default}
+.field{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--ink);font-size:16px;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--felt);color:var(--on-felt);padding-bottom:18px}
-.top .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;text-align:left}
-.logo{width:42px;height:42px;border-radius:9px;background:var(--thick);padding:2px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;flex:none;box-shadow:0 6px 14px -8px #000a}
-.logo span{background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;font:600 11px/1 Fredoka,sans-serif}
-.logo span:first-child{border-top-left-radius:7px}.logo span:nth-child(3){border-top-right-radius:7px}.logo span:nth-child(7){border-bottom-left-radius:7px}.logo span:last-child{border-bottom-right-radius:7px}
-.logo::before{left:6px;right:6px;top:16px;height:8px;background:var(--a)}
-.logo::after{top:6px;bottom:6px;left:16px;width:8px;background:var(--b);mix-blend-mode:multiply}
-.brand b{font:600 22px Fredoka,sans-serif}
-.stat{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--on-felt2)}
-.stat b{display:block;font:600 20px Fredoka,sans-serif;color:var(--on-felt)}
-.dots{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;max-width:190px}
-.dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--on-felt);transition:background .3s,transform .3s}
-.dots span.f{background:var(--on-felt)}
-.dots span.lost{animation:pop .5s}
-@keyframes pop{40%{transform:scale(1.5);background:var(--b)}}
+.top{border-bottom:1px solid var(--line);background:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:8px 24px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.logo{width:32px;height:32px;border-radius:6px;background:var(--thick);padding:2px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;flex:none}
+.logo span{background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;font:600 11px/1 system-ui,sans-serif}
+.logo span:first-child{border-top-left-radius:4px}.logo span:nth-child(3){border-top-right-radius:4px}.logo span:nth-child(7){border-bottom-left-radius:4px}.logo span:last-child{border-bottom-right-radius:4px}
+.nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink2);font-weight:500;font-size:15px}
+.nav a:hover{background:var(--bg2);color:var(--ink)}
+.nav a[aria-current=page]{color:var(--accent);background:var(--accent-bg)}
 </style>
-<header class="top band">
+<header class="top">
   <div class="wrap">
-    <button class="brand" id="home" aria-label="Retour à l'accueil"><span class="logo" id="logo" aria-hidden="true"></span><b>Lignes contre colonnes</b></button>
-    <div class="stat" id="stat" hidden>
-      <div>Mode<b id="sMode">–</b></div>
-      <div data-only="duo">Tour<b id="sTurn">–</b></div>
-      <div data-only="duo">Jetons d'erreur<div class="dots" id="sLives"></div></div>
-      <div data-only="duo">Questions<b id="sQs">–</b></div>
-      <div data-only="duo" id="sRoomBox">Salon<b id="sRoom">–</b></div>
-      <div data-only="solo">Temps<b id="sTime">0:00</b></div>
-      <div data-only="solo">Cases à remplir<b id="sLeft">–</b></div>
-      <div data-only="solo" id="sBestBox">Ton record<b id="sBest">–</b></div>
-    </div>
+    <a class="brand" href="#sudoku" aria-label="Accueil"><span class="logo" id="logo" aria-hidden="true"></span>Lignes contre colonnes</a>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#sudoku" data-nav="solo">Sudoku</a>
+      <a href="#classements" data-nav="rank">Classements</a>
+      <a href="#a-deux" data-nav="duo">À deux</a>
+      <a href="#regles" data-nav="rules">Règles</a>
+    </nav>
   </div>
 </header>
 
 <style>
-.lobby{background:linear-gradient(var(--felt),var(--felt2));color:var(--on-felt);padding-top:12px}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
-.hero h1{font-size:clamp(36px,6vw,58px);line-height:1.02;text-wrap:balance}
-.hero p{font-size:18px;color:var(--on-felt2);max-width:46ch;margin:14px 0 18px}
-.roles{display:flex;gap:8px;flex-wrap:wrap}
-.hero-board{max-width:360px;width:100%;margin:0 auto;display:grid;gap:10px;justify-items:center}
-.hero-board .board{width:100%;font-size:clamp(16px,3vw,24px);cursor:pointer}
-.hero-board .cell{cursor:pointer}
-.hero-board small{color:var(--on-felt2);font-size:13px}
-.modes{margin-top:clamp(28px,4vw,44px)}
-.modes h2{font-size:26px;margin-bottom:14px}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.mode{border:2px solid transparent;background:var(--card);color:var(--ink);border-radius:16px;padding:16px;text-align:left;display:grid;gap:8px;align-content:start;transition:transform .15s}
-.mode:hover{transform:translateY(-2px)}
-.mode[aria-pressed=true]{border-color:var(--a);box-shadow:0 0 0 3px var(--a)}
-.mode h3{font-size:20px}
-.mode p{margin:0;font-size:14px;color:var(--soft)}
-.lvl{display:flex;gap:3px}.lvl i{width:16px;height:6px;border-radius:3px;background:var(--line)}.lvl i.on{background:var(--b)}
-.facts{display:flex;flex-wrap:wrap;gap:4px}
-.facts span{font-size:12px;background:var(--card2);border-radius:6px;padding:2px 7px;white-space:nowrap}
-.go{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.gocard{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start}
-.gocard h3{font-size:19px}
-.gocard p{margin:0;font-size:14px;color:var(--soft)}
-.field{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);font-size:16px;width:100%}
-.row{display:flex;gap:8px}.row .field{flex:1}
-.code{text-transform:uppercase;letter-spacing:.2em;font:600 18px Fredoka,sans-serif}
-.err{color:var(--ko);font-size:14px;margin:0;min-height:1.4em}
-.gocard.wide{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:center;gap:12px 14px}
-.gocard.wide .intro{grid-column:1/-1}.gocard.wide .err{grid-column:1/-1;min-height:0}.gocard.wide .err:empty{display:none}
-.gocard .intro p{margin-top:4px}
-.solo{margin-top:clamp(28px,4vw,44px)}
-.duo-intro{color:var(--on-felt2);margin:-6px 0 14px}
-.solo h2{font-size:26px}
-.solo>p{color:var(--on-felt2);margin:6px 0 14px}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.slv .lvl i{width:9px}
-.slv{border:0;background:var(--card);color:var(--ink);border-radius:16px;padding:16px;text-align:left;display:grid;gap:6px;transition:transform .15s}
-.slv:hover{transform:translateY(-2px)}
-.slv h3{font-size:20px}.slv span{font-size:14px;color:var(--soft)}
-.who-solo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}
-.who-solo label{font-weight:500}
-.who-solo .field{max-width:240px;flex:1 1 180px}
-.who-solo span{font-size:14px;color:var(--on-felt2)}
-.scores{margin-top:14px;background:var(--card);color:var(--ink);border-radius:16px;padding:18px;display:grid;gap:14px}
-.sc-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-.sc-top h3{font-size:20px}
-.chips{display:flex;flex-wrap:wrap;gap:4px}
-.chips button{min-width:38px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:600 15px Fredoka,sans-serif}
-.chips button[aria-selected=true]{background:var(--thick);border-color:var(--thick);color:var(--card)}
-.sc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.sc-cols h4{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
-.rank{margin:0;padding:0;list-style:none;display:grid;gap:2px;counter-reset:r}
-.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 6px;border-radius:8px;font-size:15px;counter-increment:r}
-.rank li::before{content:counter(r);color:var(--soft);font-size:13px;text-align:right}
-.rank li.empty{display:block;padding:5px 0}.rank li.empty::before{content:none}
-.rank li.me{background:var(--a-bg)}
-.rank li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank time,.day time{font-variant-numeric:tabular-nums;white-space:nowrap}
-.rank small{color:var(--soft);font-size:12px;margin-left:4px}
-.empty{color:var(--soft);font-size:14px;margin:0}
-.day{border-top:1px solid var(--line);padding:6px 0;font-size:14px}
-.day summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;list-style:none;min-height:32px;align-items:center}
-.day summary::-webkit-details-marker{display:none}
-.day summary b{font-weight:500}
-.day ul{margin:4px 0 2px;padding:0;list-style:none;display:grid;gap:2px;color:var(--soft)}
-.day li{display:flex;justify-content:space-between;gap:8px}
-.recs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.recs span{font-size:12px;background:var(--card2);border-radius:6px;padding:2px 7px;white-space:nowrap}
-.sc-note{margin:0;font-size:13px;color:var(--soft)}
-.sc-gen{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.sc-gen h3,.sc-top h3{font-size:20px}
-.rank.gen{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:18px}
-.rank.gen li{grid-template-columns:2em minmax(0,1fr) auto auto}
-.lv{font-size:12px;font-weight:500;border-radius:6px;padding:2px 7px;background:var(--b-bg);color:var(--b-ink);white-space:nowrap}
+.solo{padding:18px 0 8px}
+.levels{display:flex;align-items:center;gap:6px 10px;margin-bottom:14px}
+.levels>span{color:var(--ink2);font-size:14px;white-space:nowrap}
+.lvbar{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.lvbar button{flex:none;border:0;background:none;padding:7px 8px;border-radius:8px;font-size:14px;color:var(--ink2);white-space:nowrap;min-height:38px}
+.lvbar button:hover{background:var(--bg2);color:var(--ink)}
+.lvbar button[aria-pressed=true]{color:var(--accent);background:var(--accent-bg);font-weight:600}
+.lvbar b{font-weight:600;margin-right:4px}
+.play{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}.bw{max-width:520px;width:100%;margin:0 auto}}
 </style>
-<main id="lobby" class="band lobby">
+<main id="solo" class="solo">
   <div class="wrap">
-    <div class="hero">
-      <div>
-        <h1>Du sudoku, seul ou à deux</h1>
-        <p>Dix niveaux de sudoku classique, chronométrés, avec ton historique jour après jour. Et à deux, un sudoku coopératif où chacun garde la moitié des indices secrète.</p>
-        <div class="roles"><span class="chip A"><i></i>A · gardien des lignes</span><span class="chip B"><i></i>B · gardien des colonnes</span></div>
+    <div class="levels"><span>Niveau</span><div class="lvbar" id="lvbar" role="toolbar" aria-label="Niveau de difficulté"></div></div>
+
+<style>
+.bw{position:relative}
+.board{aspect-ratio:1;background:var(--thick);border:2px solid var(--thick);border-radius:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;font-size:clamp(20px,5.4vw,30px);overflow:hidden}
+.box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.cell{min-height:0;border:0;background:var(--card);position:relative;display:flex;align-items:center;justify-content:center;font:400 1em/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0;color:var(--ink);overflow:hidden}
+.cell.hl{background:var(--hl)}
+.cell.same{background:var(--same)}
+.cell.sel{background:var(--sel)}
+.cell.given{color:var(--ink);font-weight:500}
+.cell.user{color:var(--accent)}
+.cell.wrong{color:var(--err);background:var(--err-bg)}
+.cell.pop .dg{animation:pop .25s}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.notes{position:absolute;inset:4%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:.36em;color:var(--ink2);line-height:1}
+.notes span{display:flex;align-items:center;justify-content:center}
+.notes span.on{color:var(--accent);font-weight:700}
+.cover{position:absolute;inset:0;border-radius:6px;background:color-mix(in srgb,var(--card) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
+.cover h2{font-size:clamp(24px,4vw,32px)}
+.cover p{margin:0;max-width:38ch;color:var(--ink2)}
+.cover .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cover .big{font-size:clamp(40px,8vw,56px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cover .ok{color:var(--ok)}.cover .ko{color:var(--err)}
+</style>
+    <div class="play">
+      <div class="bw">
+        <div class="board" id="soBoard" role="grid" aria-label="Grille de sudoku"></div>
+        <div class="cover" id="soCover" hidden></div>
       </div>
-      <div class="hero-board"><div class="board" id="heroBoard" role="img" aria-label="Une grille de sudoku tirée au hasard"></div><small>Touche la grille pour en tirer une autre</small></div>
+
+<style>
+.side{display:grid;gap:16px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.meta div{background:var(--bg2);border-radius:10px;padding:8px 6px}
+.meta small{display:block;color:var(--ink2);font-size:13px}
+.meta b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.meta .clock b{font-size:26px;letter-spacing:.02em}
+.meta .bad b{color:var(--err)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tool{border:0;background:none;display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:10px;color:var(--ink2);font-size:13px;position:relative}
+.tool:hover{background:var(--bg2);color:var(--ink)}
+.tool svg{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--bg2);stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool .badge{position:absolute;top:2px;right:calc(50% - 30px);min-width:22px;height:20px;border-radius:10px;padding:0 6px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:var(--ink2);color:var(--bg)}
+.tool[aria-pressed=true] .badge{background:var(--accent)}
+.tool:disabled{opacity:.4}
+.numpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(max-width:820px){.numpad{grid-template-columns:repeat(9,minmax(0,1fr))}.numpad button{min-height:56px;font-size:24px}}
+.numpad button{border:0;background:var(--accent-bg);color:var(--accent);border-radius:10px;min-height:64px;font-size:30px;font-weight:500;position:relative;font-variant-numeric:tabular-nums}
+.numpad button:hover{filter:brightness(.97)}
+.numpad button small{position:absolute;right:7px;top:5px;font-size:11px;color:var(--ink2);font-weight:500}
+.numpad button.done{visibility:hidden}
+.numpad.notes-on button{background:var(--bg2);color:var(--ink2)}
+.newgame{width:100%;min-height:52px;font-size:17px}
+.who{display:grid;gap:6px}
+.who label{font-size:14px;color:var(--ink2)}
+.who p{margin:0;font-size:13px;color:var(--ink2)}
+.msg{margin:0;font-size:14px;color:var(--err);min-height:0}
+</style>
+      <aside class="side" aria-label="Commandes">
+        <div class="meta">
+          <div><small>Niveau</small><b id="soLvl">–</b></div>
+          <div id="soErrBox"><small>Erreurs</small><b id="soErr">0/3</b></div>
+          <div class="clock"><small>Temps</small><b id="soClock">00:00</b></div>
+        </div>
+        <div class="tools">
+          <button class="tool" id="soUndo" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Annuler</button>
+          <button class="tool" id="soErase" aria-label="Effacer"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Effacer</button>
+          <button class="tool" id="soNotes" aria-pressed="false" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Notes<span class="badge" id="soNotesBadge">OFF</span></button>
+          <button class="tool" id="soHint" aria-label="Indice"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>Indice<span class="badge" id="soHintBadge">3</span></button>
+        </div>
+        <div class="numpad" id="soPad"></div>
+        <p class="msg" id="soMsg"></p>
+        <button class="btn main newgame" id="soNew">Nouvelle partie</button>
+        <div class="who" id="soWho">
+          <label for="soName">Ton pseudo pour le classement</label>
+          <input class="field pseudo" id="soName" maxlength="20" placeholder="Pseudo" autocomplete="nickname">
+          <p id="soRecord">Sans pseudo, ton temps n'est pas enregistré.</p>
+        </div>
+      </aside>
     </div>
-    <section class="solo" aria-labelledby="sh">
-      <h2 id="sh">Seul : sudoku classique</h2>
-      <p>Dix niveaux, du débutant à l'extrême. Chaque grille a une seule solution et se résout par logique, sans jamais deviner.</p>
-      <div class="who-solo" id="soloWho"><label for="soloName">Ton pseudo</label><input class="field pseudo" id="soloName" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname"><span id="soloWhoNote">Chaque grille terminée s'ajoute à ton historique du jour.</span></div>
-      <div class="sgrid" id="soloLevels"></div>
-      <div class="scores" id="scores">
-        <div class="sc-gen">
-          <h3>Classement général</h3>
-          <p class="sc-note">Le niveau le plus difficile réussi d'abord, puis le meilleur temps à ce niveau.</p>
-          <ol class="rank gen" id="scGen"></ol>
-        </div>
-        <div class="sc-top"><h3>Par niveau</h3><div class="chips" id="scLevels" role="tablist" aria-label="Niveau, du plus difficile au plus facile"></div></div>
-        <div class="sc-cols">
-          <div><h4 id="scTodayTitle">Aujourd'hui</h4><ol class="rank" id="scToday"></ol></div>
-          <div><h4 id="scAllTitle">Meilleurs temps</h4><ol class="rank" id="scAll"></ol></div>
-          <div><h4 id="scMeTitle">Ton historique</h4><div id="scMe"></div></div>
-        </div>
-        <p class="sc-note">Temps mesurés par le serveur, du début à la fin de la grille. Chaque indice ajoute 30 s. Un même pseudo réunit tous ses temps, jour après jour.</p>
-      </div>
-    </section>
-    <section class="modes" aria-labelledby="mh">
-      <h2 id="mh">Ou à deux : Lignes contre colonnes</h2>
-      <p class="duo-intro">Un sudoku coopératif où chacun garde la moitié des indices. Choisis un mode, puis crée un salon.</p>
-      <div class="mgrid" id="modes"></div>
-      <div class="go">
-        <div class="gocard wide" id="onlineCard">
-          <div class="intro"><h3>Jouer à deux, chacun chez soi</h3><p>Crée un salon et envoie le code à ton partenaire, ou rejoins le sien.</p></div>
-          <input class="field pseudo" id="name" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname" aria-label="Ton pseudo">
-          <button class="btn main" id="bCreate">Créer un salon</button>
-          <div class="row"><input class="field code" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Code du salon"><button class="btn" id="bJoin">Rejoindre</button></div>
-          <p class="err" id="lobbyErr"></p>
-        </div>
-      </div>
-    </section>
   </div>
 </main>
 
 <style>
-.waitp{background:linear-gradient(var(--felt),var(--felt2));color:var(--on-felt);text-align:center;min-height:60vh;display:flex;align-items:center}
-.waitp .wrap{display:grid;gap:16px;justify-items:center}
-.bigcode{font:600 clamp(56px,14vw,110px)/1 Fredoka,sans-serif;letter-spacing:.12em;background:var(--card);color:var(--ink);border-radius:20px;padding:12px 28px}
-.waitp p{color:var(--on-felt2);margin:0;max-width:44ch}
-.link{font-size:14px;background:#ffffff1a;border-radius:10px;padding:8px 12px;word-break:break-all}
-.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--a);animation:blink 1.2s infinite}
+.ranks{padding:28px 0 8px;scroll-margin-top:12px}
+.ranks h2{font-size:22px;margin-bottom:14px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card h3{font-size:16px;margin-bottom:4px}
+.card .sub{margin:0 0 10px;font-size:13px;color:var(--ink2)}
+.rank{margin:0;padding:0;list-style:none;display:grid;gap:2px;counter-reset:r}
+.rank li{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto auto;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;font-size:15px;counter-increment:r}
+.rank li:nth-child(odd){background:var(--bg2)}
+.rank li::before{content:counter(r);color:var(--ink2);font-size:13px;text-align:right}
+.rank li.me{background:var(--accent-bg)}
+.rank li.empty{display:block;color:var(--ink2);background:none;font-size:14px;padding:6px 0}
+.rank li.empty::before{content:none}
+.rank b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank time{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.rank small{color:var(--ink2);font-size:12px;white-space:nowrap}
+.lvtag{font-size:12px;color:var(--ink2);white-space:nowrap}
+.hist{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.hist th,.hist td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.hist th{font-size:12px;color:var(--ink2);font-weight:500}
+.hist th:first-child,.hist td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.hist td small{display:block;font-size:11px;color:var(--ink2)}
+.hist td.best{color:var(--accent);font-weight:600}
+.hist .none{color:var(--line)}
+</style>
+<section class="ranks" id="classements">
+  <div class="wrap">
+    <h2>Classements</h2>
+    <div class="rgrid">
+      <div class="card"><h3 id="rkLvlTitle">Aujourd'hui</h3><p class="sub">Meilleur temps du jour par joueur.</p><ol class="rank" id="rkToday"></ol></div>
+      <div class="card"><h3 id="rkAllTitle">Meilleurs temps</h3><p class="sub">Depuis l'ouverture du site.</p><ol class="rank" id="rkAll"></ol></div>
+      <div class="card"><h3>Classement général</h3><p class="sub">Niveau le plus difficile réussi, puis temps.</p><ol class="rank" id="rkGen"></ol></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3 id="rkMeTitle">Tes scores</h3>
+      <p class="sub">Ton meilleur temps chaque jour, pour chaque niveau. Le chiffre en petit indique le nombre de grilles terminées.</p>
+      <div class="scroll" id="rkMe"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.duo{padding:24px 0}
+.duo h1{font-size:clamp(26px,4vw,34px)}
+.duo .lead{color:var(--ink2);max-width:62ch;margin:8px 0 18px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.mode{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;text-align:left;display:grid;gap:6px;align-content:start;color:var(--ink)}
+.mode:hover{border-color:var(--ink2)}
+.mode[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.mode h3{font-size:17px}
+.mode p{margin:0;font-size:14px;color:var(--ink2)}
+.dots{display:flex;gap:3px}.dots i{width:14px;height:5px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:4px}
+.facts span{font-size:12px;background:var(--bg2);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.join{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;align-items:center}
+.join .intro{grid-column:1/-1}
+.join .intro p{margin:4px 0 0;color:var(--ink2);font-size:14px}
+.row{display:flex;gap:8px}.row .field{flex:1}
+.code{text-transform:uppercase;letter-spacing:.2em;font-weight:600}
+.err{color:var(--err);font-size:14px;margin:0;grid-column:1/-1}
+.err:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap}
+.chip i{width:18px;height:18px;border-radius:50%;display:block}
+.chip.A{background:var(--a-bg);color:var(--a-ink)}.chip.A i{background:var(--a)}
+.chip.B{background:var(--b-bg);color:var(--b-ink)}.chip.B i{background:var(--b)}
+</style>
+<main id="duoLobby" class="duo" hidden>
+  <div class="wrap">
+    <h1>Jouer à deux : Lignes contre colonnes</h1>
+    <p class="lead">Un sudoku coopératif. Les chiffres de départ sont partagés en deux fiches secrètes : <span class="chip A"><i></i>A vérifie les lignes</span> <span class="chip B"><i></i>B vérifie les colonnes</span>. Pour remplir la grille, vous n'avez droit qu'à « OK » ou « problème ».</p>
+    <div class="mgrid" id="modes"></div>
+    <div class="card join" id="onlineCard">
+      <div class="intro"><h3>Créer ou rejoindre un salon</h3><p>Chacun joue sur son appareil. Envoie le code à 4 caractères à ton partenaire.</p></div>
+      <input class="field pseudo" id="name" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname" aria-label="Ton pseudo">
+      <button class="btn main" id="bCreate">Créer un salon</button>
+      <div class="row"><input class="field code" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Code du salon"><button class="btn" id="bJoin">Rejoindre</button></div>
+      <p class="err" id="lobbyErr"></p>
+    </div>
+  </div>
+</main>
+
+<style>
+.waitp{padding:60px 0;text-align:center}
+.waitp .wrap{display:grid;gap:14px;justify-items:center}
+.bigcode{font-size:clamp(52px,13vw,96px);font-weight:700;letter-spacing:.14em;border:2px solid var(--line);border-radius:14px;padding:8px 24px}
+.waitp p{color:var(--ink2);margin:0}
+.link{font-size:14px;background:var(--bg2);border-radius:8px;padding:8px 12px;word-break:break-all}
+.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite;margin-right:6px}
 @keyframes blink{50%{opacity:.2}}
 </style>
-<section id="wait" class="band waitp" hidden>
+<section id="wait" class="waitp" hidden>
   <div class="wrap">
-    <p><span class="pulse"></span> En attente de ton partenaire…</p>
+    <p><span class="pulse"></span>En attente de ton partenaire…</p>
     <div class="bigcode" id="wCode">----</div>
     <p>Donne-lui ce code, ou envoie-lui ce lien :</p>
     <div class="link" id="wLink"></div>
@@ -221,87 +262,75 @@ button{cursor:pointer}
 </section>
 
 <style>
-.table{background:linear-gradient(var(--felt),var(--felt2));padding-top:10px}
-.game{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr)}.bw{max-width:540px;margin:0 auto;width:100%}}
-.banner{background:var(--b-bg);color:var(--b-ink);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
-.bw{position:relative}
-.board{aspect-ratio:1;background:var(--thick);border:5px solid var(--thick);border-radius:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;box-shadow:0 22px 44px -20px #000b;font-size:clamp(18px,4.8vw,29px)}
-.box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
-.box.glow{animation:glow 1.2s}
-@keyframes glow{30%{box-shadow:0 0 0 4px var(--a)}}
-.cell{min-height:0;border:0;background:var(--card);position:relative;display:flex;align-items:center;justify-content:center;font:600 1em/1 Fredoka,sans-serif;padding:0;overflow:hidden}
-.cell.hl{background:var(--hl)}.cell.hA{background:var(--a-bg)}.cell.hB{background:var(--b-bg)}
-.cell.same .dg,.cell.same .own{text-decoration:underline 3px;text-underline-offset:4px}
-.cell.sel{box-shadow:inset 0 0 0 3px var(--thick);z-index:1}
-.cell.warn{box-shadow:inset 0 0 0 3px var(--ko);z-index:1;animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-.cell.last .dg{animation:land .45s}
-@keyframes land{0%{transform:scale(1.8);opacity:0}100%{transform:scale(1)}}
-.cell.by-S{color:var(--solo-ink);font-weight:500}.cell.bad{background:var(--b-bg)}.cell.bad .dg{color:var(--ko)}
-.cell.by-A{color:var(--a-ink)}.cell.by-B{color:var(--b-ink)}.cell.by-P{color:var(--ink)}
-.own{position:absolute;inset:9%;border-radius:7px;background:var(--secret);display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:500;color:var(--secret-ink)}
-.cell.partner::before{content:"";position:absolute;right:4px;top:4px;width:22%;height:22%;border-radius:4px}
+.duogame{padding:16px 0 24px}
+.dstat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.dstat div{background:var(--bg2);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--ink2)}
+.dstat b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+.lives{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap;max-width:170px}
+.lives span{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink2)}
+.lives span.f{background:var(--accent);border-color:var(--accent)}
+.lives span.lost{animation:lost .5s}
+@keyframes lost{40%{transform:scale(1.5);background:var(--err)}}
+.banner{background:var(--err-bg);color:var(--err);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.cell.by-A{color:var(--a-ink);font-weight:500}.cell.by-B{color:var(--b-ink);font-weight:500}.cell.by-P{color:var(--ink);font-weight:500}
+.cell.hA{background:var(--a-bg)}.cell.hB{background:var(--b-bg)}
+.cell.warn{box-shadow:inset 0 0 0 3px var(--err);z-index:1}
+.cell.last .dg{animation:pop .4s}
+.own{position:absolute;inset:9%;border-radius:6px;background:var(--secret);display:flex;align-items:center;justify-content:center;font-size:.8em;color:var(--secret-ink)}
+.cell.partner::before{content:"";position:absolute;right:4px;top:4px;width:20%;height:20%;border-radius:3px}
 .cell.pA::before{background:repeating-linear-gradient(0deg,var(--a) 0 2px,transparent 2px 4px)}
 .cell.pB::before{background:repeating-linear-gradient(90deg,var(--b) 0 2px,transparent 2px 4px)}
-.notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);font:500 .34em/1 Rubik,sans-serif;color:var(--soft)}
-.notes span{display:flex;align-items:center;justify-content:center}
-.cell.fA{background:var(--a-bg)}.cell.fB{background:var(--b-bg)}.cell.miss{color:var(--soft);font-weight:500}
-.cover{position:absolute;inset:0;border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
-.cover.soft{background:color-mix(in srgb,var(--card) 92%,transparent)}
-.cover h2{font-size:clamp(26px,4vw,36px)}
-.cover p{margin:0;max-width:36ch;color:var(--soft)}
-.cover .acts2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.big{font:600 clamp(42px,9vw,72px)/1 Fredoka,sans-serif}
-.big.ok,.stamp.ok{color:var(--ok)}.big.ko,.stamp.ko{color:var(--ko)}
-.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font:600 clamp(36px,8vw,64px)/1 Fredoka,sans-serif;padding:8px 22px;border:5px solid currentColor;border-radius:14px;background:var(--card);pointer-events:none;animation:stamp 1.6s forwards;color:var(--soft)}
-@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.8)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}75%{opacity:1}100%{opacity:0}}
+.cell.fA{background:var(--a-bg)}.cell.fB{background:var(--b-bg)}.cell.miss{color:var(--ink2)}
+.box.glow{animation:glow 1.2s}
+@keyframes glow{30%{box-shadow:0 0 0 3px var(--accent)}}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font-size:clamp(32px,7vw,54px);font-weight:700;padding:6px 20px;border:4px solid currentColor;border-radius:12px;background:var(--card);pointer-events:none;animation:stamp 1.6s forwards;color:var(--ink2)}
+.stamp.ok{color:var(--ok)}.stamp.ko{color:var(--err)}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}75%{opacity:1}100%{opacity:0}}
+.panel{display:grid;gap:12px}
+.whois{display:flex;align-items:center;gap:12px}
+.token{width:40px;height:40px;border-radius:50%;flex:none}
+.token.A{background:var(--a)}.token.B{background:var(--b)}
+.whois h2{font-size:20px}
+.whois p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.hint{margin:0;font-size:14px;color:var(--ink2)}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.pad button{min-height:48px;border-radius:8px;border:0;background:var(--accent-bg);color:var(--accent);font-size:22px;font-weight:500}
+.pad button[aria-pressed=true]{background:var(--accent);color:#fff}
+.pad button.done{opacity:.35}
+.pad.pencil button{background:var(--bg2);color:var(--ink2)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.acts .btn{padding:8px 4px;font-size:14px}
+.toggle[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.dmsg{margin:0;font-size:14px;color:var(--err);min-height:1.4em}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span[style]::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.sw{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-size:15px;font-weight:500;border:1px solid var(--line);background:var(--card)}
+.sw.own{position:relative;inset:auto;font-size:13px;border:0}
+.sw.by-P{color:var(--ink)}.sw.by-A{color:var(--a-ink)}.sw.by-B{color:var(--b-ink)}
+.log{list-style:none;margin:0;padding:0;max-height:280px;overflow:auto;display:grid;gap:6px;font-size:14px}
+.log li{padding:8px 10px;border-radius:0 8px 8px 0;background:var(--bg2);border-left:3px solid var(--ink2)}
+.log li.ok{border-left-color:var(--ok)}.log li.ko{border-left-color:var(--err)}
+.log small{color:var(--ink2);display:block}
 </style>
-<main id="game" class="band table" hidden>
+<main id="game" class="duogame" hidden>
   <div class="wrap">
+    <div class="dstat">
+      <div>Mode<b id="sMode">–</b></div>
+      <div>Tour<b id="sTurn">–</b></div>
+      <div>Jetons d'erreur<span class="lives" id="sLives"></span></div>
+      <div>Questions<b id="sQs">–</b></div>
+      <div>Salon<b id="sRoom">–</b></div>
+    </div>
     <div class="banner" id="banner" hidden></div>
-    <div class="game">
+    <div class="play">
       <div class="bw">
         <div class="board" id="board" role="grid" aria-label="Grille commune"></div>
         <div id="stampBox"></div>
         <div class="cover" id="cover" hidden></div>
       </div>
-
-<style>
-.panel{background:var(--card);border-radius:18px;padding:20px;display:grid;gap:14px;box-shadow:0 22px 44px -24px #000b}
-.who{display:flex;align-items:center;gap:12px}
-.token{width:44px;height:44px;border-radius:50%;flex:none}
-.token.A{background:var(--a) repeating-linear-gradient(0deg,#3d290055 0 3px,transparent 3px 8px)}
-.token.B{background:var(--b) repeating-linear-gradient(90deg,#4a0f0855 0 3px,transparent 3px 8px)}
-.token.S{background:repeating-linear-gradient(0deg,#ffffff50 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,#ffffff50 0 2px,transparent 2px 9px),var(--solo-ink)}
-.who h2{font-size:22px}
-.who p{margin:2px 0 0;font-size:14px;color:var(--soft)}
-.hint{margin:0;font-size:14px;color:var(--soft);min-height:2.6em}
-.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
-@media(max-width:420px){.pad{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.pad button{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:600 20px Fredoka,sans-serif;position:relative}
-.pad button[aria-pressed=true]{background:var(--thick);color:var(--card);border-color:var(--thick)}
-.pad button.done{opacity:.35}
-.pad.pencil button{border-style:dashed}
-.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
-@media(max-width:420px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.acts .btn{padding:8px 4px;font-size:14px}
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.toggle[aria-pressed=true]{background:var(--a-bg);border-color:var(--a-ink);color:var(--a-ink)}
-.msg{margin:0;font-size:14px;color:var(--ko);min-height:1.4em}
-.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;display:grid;gap:6px;font-size:14px}
-.log li{padding:8px 10px;border-radius:0 10px 10px 0;background:var(--card2);border-left:4px solid var(--soft)}
-.log li.ok{border-left-color:var(--ok)}.log li.ko{border-left-color:var(--ko)}
-.log small{color:var(--soft);display:block}
-.legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend span[style]::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
-.sw{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font:600 15px/1 Fredoka,sans-serif;border:1px solid var(--line);background:var(--card)}
-.sw.own{position:relative;inset:auto;font-size:13px;border:0;background:var(--secret);color:var(--secret-ink)}
-.sw.by-P{color:var(--ink)}.sw.by-S{color:var(--solo-ink)}.sw.bad{color:var(--ko);background:var(--b-bg)}.sw.by-A{color:var(--a-ink)}.sw.by-B{color:var(--b-ink)}
-</style>
-      <aside class="panel" aria-live="polite">
-        <div class="who"><span class="token A" id="pTok"></span><div><h2 id="pTitle">–</h2><p id="pSub"></p></div></div>
+      <aside class="panel card" aria-live="polite">
+        <div class="whois"><span class="token A" id="pTok"></span><div><h2 id="pTitle">–</h2><p id="pSub"></p></div></div>
         <p class="hint" id="pHint"></p>
         <div class="pad" id="pad"></div>
         <div class="acts">
@@ -309,52 +338,38 @@ button{cursor:pointer}
           <button class="btn" id="aAsk">Question</button>
           <button class="btn" id="aErase">Effacer</button>
           <button class="btn" id="aPass">Passer</button>
-          <button class="btn" id="aHint">Indice</button>
-          <button class="btn" id="aNew">Nouvelle grille</button>
         </div>
-        <div class="tools">
-          <button class="btn toggle" id="aPencil" aria-pressed="false">Crayon (notes)</button>
-          <span class="hint" style="min-height:0">Clavier : 1–9, flèches, Entrée, Suppr, N</span>
-        </div>
-        <p class="msg" id="msg"></p>
+        <div><button class="btn toggle" id="aPencil" aria-pressed="false">Notes</button></div>
+        <p class="dmsg" id="msg"></p>
         <div class="legend" id="legend"></div>
-        <div id="logBox">
-          <h3 style="font-size:17px;margin-bottom:8px">Journal (public)</h3>
-          <ul class="log" id="log"></ul>
-        </div>
-        <button class="btn ghost" id="aQuit">Quitter la partie</button>
+        <div><h3 style="font-size:15px;margin-bottom:8px">Journal (public)</h3><ul class="log" id="log"></ul></div>
+        <button class="btn" id="aQuit">Quitter la partie</button>
       </aside>
     </div>
   </div>
 </main>
 
 <style>
-.rules h2{font-size:30px;margin-bottom:16px}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 36px}
-.rgrid h3{font-size:18px;margin-bottom:6px}
-.rgrid p,.rgrid li{color:var(--soft);margin:0}
-.rgrid ul{padding-left:18px;margin:0;display:grid;gap:4px}
-.mt{width:100%;border-collapse:collapse;margin-top:28px;font-size:15px}
-.mt th,.mt td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
-.mt td.n{text-align:right;white-space:nowrap}
-.mt caption{text-align:left;font:600 20px Fredoka,sans-serif;margin-bottom:8px}
-.note{font-size:13px;color:var(--soft);margin-top:8px}
-@media(max-width:600px){.mt{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--soft)}}
+.rules{padding:32px 0 48px;background:var(--bg2);margin-top:28px;scroll-margin-top:0}
+.rules h2{font-size:22px;margin-bottom:14px}
+.rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 32px}
+.rcols h3{font-size:16px;margin-bottom:6px}
+.rcols p,.rcols li{color:var(--ink2);margin:0;font-size:15px}
+.rcols ul{padding-left:18px;margin:0;display:grid;gap:4px}
+footer{padding:20px 0;font-size:13px;color:var(--ink2)}
 </style>
-<section class="band rules" id="rules">
+<section class="rules" id="regles">
   <div class="wrap">
-    <h2>Les règles</h2>
-    <div class="rgrid">
-      <div><h3>En solo</h3><p>Sudoku classique : chaque ligne, chaque colonne et chaque région 3×3 contient une fois les chiffres de 1 à 9. Dix niveaux, classés selon la technique la plus avancée dont la grille a besoin ; aucune ne demande de deviner.</p></div>
-      <div><h3>Mise en place</h3><p>Les chiffres de départ d'un sudoku sont partagés entre deux fiches secrètes, plus quelques-uns posés d'office sur la grille selon le mode. Ensemble, ils donnent une solution unique ; une fiche seule ne suffit jamais.</p></div>
-      <div><h3>À ton tour, une action</h3><ul><li><b>Poser</b> un chiffre, jamais un chiffre de ta fiche : c'est à l'autre de le trouver.</li><li><b>Question</b> : « y a-t-il un 7 dans cette ligne (ou colonne) sur ta fiche ? »</li><li><b>Effacer</b> un chiffre posé, ou <b>passer</b>.</li></ul></div>
-      <div><h3>La réponse</h3><p>A ne vérifie que les lignes de sa fiche, B que les colonnes. « Problème » si le chiffre y figure déjà ailleurs, ou si la fiche prévoit autre chose dans cette case. Chaque problème coûte un jeton.</p></div>
-      <div><h3>Fin de partie</h3><p>Grille complète : vous gagnez. Plus de jetons : vous perdez. Selon le mode, terminer une région 3×3 rend un jeton. Un « OK » ne prouve rien d'autre que l'absence de contradiction.</p></div>
+    <h2>Comment jouer</h2>
+    <div class="rcols">
+      <div><h3>Le sudoku, en bref</h3><ul><li>Touche une case vide, puis un chiffre.</li><li>Un même chiffre ne doit jamais apparaître deux fois dans une ligne, une colonne ou un carré.</li><li>Pas sûr ? Active les notes et écris tes possibilités en petit.</li></ul></div>
+      <div><h3>Bon à savoir</h3><ul><li>Un chiffre faux s'affiche en rouge : à trois erreurs, la partie s'arrête.</li><li>Bloqué ? L'indice remplit une case pour toi, mais ajoute 30 secondes.</li><li>Débute au niveau 0 et monte quand ça devient facile.</li></ul></div>
+      <div><h3>Ton chrono</h3><ul><li>Le chrono part dès que la grille s'affiche.</li><li>Mets ton pseudo : chaque grille terminée s'ajoute à tes scores du jour, niveau par niveau.</li><li>Reprends le même pseudo le lendemain pour suivre tes progrès.</li></ul></div>
+      <div><h3>À deux</h3><ul><li>Chacun voit une moitié des chiffres de départ, l'autre moitié est chez ton partenaire.</li><li>Tu poses un chiffre, il te répond « OK » ou « problème ».</li><li>Débutez en mode Découverte.</li></ul></div>
     </div>
-    <table class="mt stack" id="modeTable"><caption>Les cinq modes</caption><thead><tr><th>Mode</th><th>Cases de l'autre</th><th>Chiffres secrets / posés d'office</th><th>Jetons / questions</th><th>Région terminée</th></tr></thead><tbody></tbody></table>
-    <p class="note">Calibrage : 60 parties simulées par mode, jouées par des bots qui ne voient que l'écran d'un joueur. Victoires de 98 à 100 % en Découverte et Facile, 82 à 87 % en Classique, 57 à 63 % en Expert, 37 à 57 % en Silence.</p>
   </div>
 </section>
+<footer><div class="wrap">Lignes contre colonnes · sudoku gratuit, sans compte.</div></footer>
 
 <script src="engine.js"></script>
 <script src="solo.js"></script>

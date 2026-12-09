@@ -4,13 +4,13 @@ Un sudoku coopératif pour deux joueurs. Les chiffres de départ sont répartis 
 secrètes : le joueur A répond pour les **lignes** de sa fiche, le joueur B pour les **colonnes**.
 Pour remplir la grille commune, il faut se comprendre avec presque rien : « OK » ou « problème ».
 
-Le site propose aussi un **sudoku solo classique** en 10 niveaux.
+Le site s'ouvre sur un **sudoku classique** en 10 niveaux (0 à 9) : chrono, 3 erreurs maximum, notes, annulation, 3 indices, classements et scores par pseudo et par jour.
 
 ## Jouer
 
 - **À deux, chacun chez soi** : un joueur crée un salon, l'autre le rejoint avec le code à
   4 caractères (ou le lien `#salon-CODE`). Chacun joue depuis son appareil.
-- **Seul** : sudoku classique, 10 niveaux, notes au crayon, doublons signalés, indices.
+- **Seul** (accueil) : sudoku classique, niveaux 0 à 9, chrono, notes, annulation, indices.
 
 ## Règles
 
@@ -41,22 +41,22 @@ Calibrage par simulation : voir [test/RESULTATS.md](test/RESULTATS.md).
 
 Les grilles sont générées à l'avance (`npm run build:solo`) puis mélangées à chaque partie
 (chiffres, lignes et colonnes dans leurs bandes, bandes, symétrie), ce qui conserve la solution
-unique et la difficulté. Chaque grille est classée par un résolveur « humain »
+unique et la difficulté. Les niveaux sont affichés de 0 à 9 ; dans la banque et la base, ils sont numérotés de 1 à 10. Chaque grille est classée par un résolveur « humain »
 (`scripts/grader.js`) selon la technique la plus avancée dont elle a besoin. Aucune ne demande
 de deviner.
 
 | Niveau | Chiffres de départ | Technique la plus avancée |
 |---|---|---|
-| 1. Débutant | 46–50 | singletons |
-| 2. Très facile | 40–45 | singletons |
-| 3. Facile | 35–39 | singletons |
-| 4. Moyen | 30–34 | singletons |
-| 5. Intermédiaire | 27–33 | candidats verrouillés |
-| 6. Difficile | 25–31 | paires |
-| 7. Très difficile | 23–30 | triplets |
-| 8. Expert | 22–29 | X-Wing |
-| 9. Maître | 21–28 | XY-Wing ou Swordfish (1 à 2 fois) |
-| 10. Extrême | 20–27 | XY-Wing ou Swordfish (3 fois ou plus) |
+| 0 · Débutant | 46–50 | singletons |
+| 1 · Très facile | 40–45 | singletons |
+| 2 · Facile | 35–39 | singletons |
+| 3 · Moyen | 30–34 | singletons |
+| 4 · Intermédiaire | 27–33 | candidats verrouillés |
+| 5 · Difficile | 25–31 | paires |
+| 6 · Très difficile | 23–30 | triplets |
+| 7 · Expert | 22–29 | X-Wing |
+| 8 · Maître | 21–28 | XY-Wing ou Swordfish (1 à 2 fois) |
+| 9 · Extrême | 20–27 | XY-Wing ou Swordfish (3 fois ou plus) |
 
 ### Classements et historique par pseudo
 
