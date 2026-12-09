@@ -15,7 +15,7 @@
    PICTURE: la grille commune, grande ; A = rayures horizontales ambre, B = rayures verticales corail
    COLOUR and TYPE: feutre vert profond, plateau blanc, ambre et corail ; Fredoka pour titres et chiffres, Rubik pour le texte
    LAYOUT: accueil = titre + croisement lignes/colonnes + modes ; partie = plateau à gauche, actions à droite */
-:root{color-scheme:light dark;--felt:light-dark(#14594f,#0c302b);--felt2:light-dark(#0e463e,#08221e);--on-felt:#f3f7f4;--on-felt2:light-dark(#bfd8d1,#9db9b2);--bg:light-dark(#f4f6f3,#101614);--card:light-dark(#ffffff,#18211f);--card2:light-dark(#f1f4f2,#202b28);--ink:light-dark(#1b2422,#e8eee9);--soft:light-dark(#5b6864,#9aa8a3);--line:light-dark(#dde3e0,#2a3633);--thick:light-dark(#22302d,#8c9b96);--a:#f2b632;--a-ink:light-dark(#9a6500,#f5c75a);--a-bg:light-dark(#fdf1d3,#3a2c08);--b:#ff6b5a;--b-ink:light-dark(#c4362a,#ff9184);--b-bg:light-dark(#ffe3df,#40140f);--ok:light-dark(#1f7a4d,#6fd49c);--ko:light-dark(#c4362a,#ff9184);--hl:light-dark(#eef3f1,#1f2b28)}
+:root{color-scheme:light dark;--felt:light-dark(#14594f,#0c302b);--felt2:light-dark(#0e463e,#08221e);--on-felt:#f3f7f4;--on-felt2:light-dark(#bfd8d1,#9db9b2);--bg:light-dark(#f4f6f3,#101614);--card:light-dark(#ffffff,#18211f);--card2:light-dark(#f1f4f2,#202b28);--ink:light-dark(#1b2422,#e8eee9);--soft:light-dark(#5b6864,#9aa8a3);--line:light-dark(#dde3e0,#2a3633);--thick:light-dark(#22302d,#8c9b96);--a:#f2b632;--a-ink:light-dark(#8a6414,#dcbb6e);--a-bg:light-dark(#fdf1d3,#3a2c08);--b:#ff6b5a;--b-ink:light-dark(#9c4a3d,#d9a196);--b-bg:light-dark(#ffe3df,#40140f);--ok:light-dark(#1f7a4d,#6fd49c);--ko:light-dark(#c4362a,#ff9184);--hl:light-dark(#eef3f1,#1f2b28);--secret:light-dark(#e6ebe9,#26322f);--secret-ink:light-dark(#4f5c58,#a9b7b2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -172,7 +172,8 @@ button{cursor:pointer}
 @keyframes land{0%{transform:scale(1.8);opacity:0}100%{transform:scale(1)}}
 .cell.by-A{color:var(--a-ink)}.cell.by-B{color:var(--b-ink)}.cell.by-P{color:var(--ink)}
 .cell.by-P::after{content:"";position:absolute;inset:auto 30% 10%;height:2px;border-radius:2px;background:var(--line)}
-.own{position:absolute;inset:13%;border:2px dashed var(--soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62em;color:var(--soft)}
+.own{position:absolute;inset:7%;border-radius:8px;background:var(--secret);display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:500;color:var(--secret-ink)}
+.own::before{content:"";position:absolute;left:7%;top:7%;width:24%;height:24%;background:var(--secret-ink);opacity:.75;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
 .cell.partner::before{content:"";position:absolute;right:4px;top:4px;width:22%;height:22%;border-radius:4px}
 .cell.pA::before{background:repeating-linear-gradient(0deg,var(--a) 0 2px,transparent 2px 4px)}
 .cell.pB::before{background:repeating-linear-gradient(90deg,var(--b) 0 2px,transparent 2px 4px)}
@@ -224,8 +225,13 @@ button{cursor:pointer}
 .log li{padding:8px 10px;border-radius:0 10px 10px 0;background:var(--card2);border-left:4px solid var(--soft)}
 .log li.ok{border-left-color:var(--ok)}.log li.ko{border-left-color:var(--ko)}
 .log small{color:var(--soft);display:block}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span[style]::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.sw{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font:600 15px/1 Fredoka,sans-serif;border:1px solid var(--line);background:var(--card)}
+.sw.own{position:relative;inset:auto;font-size:13px;border:0;background:var(--secret);color:var(--secret-ink)}
+.sw.own::before{left:3px;top:3px;width:8px;height:8px}
+.sw.by-P{color:var(--ink)}.sw.by-A{color:var(--a-ink)}.sw.by-B{color:var(--b-ink)}
 </style>
       <aside class="panel" aria-live="polite">
         <div class="who"><span class="token A" id="pTok"></span><div><h2 id="pTitle">–</h2><p id="pSub"></p></div></div>

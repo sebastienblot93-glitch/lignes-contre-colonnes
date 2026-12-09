@@ -83,7 +83,7 @@
       return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${L.where(i)}">${t}</button>`;
     }
     if (v.g[i]) { t = `<span class="dg">${v.g[i]}</span>`; cls.push('by-' + v.w[i]); }
-    else if (fiche.has(i)) t = `<span class="own" title="Sur ta fiche secrète">${fiche.get(i)}</span>`;
+    else if (fiche.has(i)) t = `<span class="own" title="Ta fiche secrète : l’autre joueur ne la voit pas">${fiche.get(i)}</span>`;
     else {
       const n = showSec ? notes()[i] : 0;
       if (n) t = `<span class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<span>${n & (1 << d) ? d : ''}</span>`).join('')}</span>`;
@@ -149,8 +149,15 @@
     $('aPencil').setAttribute('aria-pressed', S.pencil);
     $('aPencil').disabled = !(secretsShown() && v.status === 'play');
     $('msg').textContent = S.msg;
+    const sw = (cls, d, txt) => `<span><i class="sw ${cls}">${d}</i>${txt}</span>`;
+    const playing = v.status === 'play' && secretsShown();
     $('legend').innerHTML = S.review ? '<span style="--c:var(--a-bg)">fiche de A</span><span style="--c:var(--b-bg)">fiche de B</span><span style="--c:var(--line)">chiffres en gris : non trouvés</span>'
-      : v.partnerCells && v.status === 'play' && secretsShown() ? `<span style="--c:var(--${q === 'A' ? 'a' : 'b'})">petit carré rayé : case secrète de ${q}</span>` : '';
+      : playing ? [
+        sw('own', '7', `ta fiche secrète : ${q} ne la voit pas`),
+        sw('by-P', '7', 'posé d’office, visible par les deux'),
+        sw('by-A', '7', 'posé par A'),
+        sw('by-B', '7', 'posé par B'),
+      ].join('') + (v.partnerCells ? `<span style="--c:var(--${q === 'A' ? 'a' : 'b'})">petit carré rayé : case secrète de ${q}</span>` : '') : '';
     $('log').innerHTML = v.log.length ? v.log.slice().reverse().map(e => `<li class="${e.answer === 'ok' ? 'ok' : e.answer === 'probleme' ? 'ko' : ''}"><small>Tour ${e.turn}</small>${esc(e.text)}</li>`).join('') : '<li>Rien pour l\'instant. A commence.</li>';
     renderCover(v);
     // animations : nouveau coup reçu
