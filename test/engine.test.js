@@ -56,4 +56,26 @@ t('les bots terminent des parties gagnées dont la grille est la solution', () =
   assert.ok(wins >= 9);
 });
 
+t('solo : 10 niveaux, chaque grille unique et résoluble sans deviner, même après mélange', () => {
+  const SOLO = require('../public/solo.js');
+  const { grade } = require('../scripts/grader.js');
+  assert.strictEqual(SOLO.LEVELS.length, 10);
+  for (const lv of SOLO.LEVELS) {
+    assert.ok(lv.bank.length >= 20, lv.name);
+    for (const str of lv.bank) {
+      const g = [...str].map(Number), cnt = g.filter(x => x).length;
+      assert.ok(cnt >= lv.min && cnt <= lv.max, `${lv.name} : ${cnt} chiffres`);
+      assert.strictEqual(L.solve(g, 2).n, 1);
+      assert.ok(grade(g).solved, `${lv.name} : résoluble par logique`);
+    }
+    const rnd = L.rng(lv.id);
+    for (let k = 0; k < 5; k++) {
+      const p = SOLO.newSolo(lv.id, rnd);
+      assert.strictEqual(L.solve(p.givens, 2).n, 1);
+      const r = grade(p.givens);
+      assert.ok(r.solved);
+    }
+  }
+});
+
 console.log(`\n${n} tests réussis`);

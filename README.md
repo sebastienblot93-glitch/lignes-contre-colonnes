@@ -4,11 +4,13 @@ Un sudoku coopératif pour deux joueurs. Les chiffres de départ sont répartis 
 secrètes : le joueur A répond pour les **lignes** de sa fiche, le joueur B pour les **colonnes**.
 Pour remplir la grille commune, il faut se comprendre avec presque rien : « OK » ou « problème ».
 
+Le site propose aussi un **sudoku solo classique** en 10 niveaux.
+
 ## Jouer
 
-- **En ligne** : un joueur crée un salon, l'autre le rejoint avec le code à 4 caractères
-  (ou le lien `#salon-CODE`). Chacun joue depuis son appareil.
-- **Sur un même écran** : un écran de transition cache la fiche de l'autre entre deux tours.
+- **À deux, chacun chez soi** : un joueur crée un salon, l'autre le rejoint avec le code à
+  4 caractères (ou le lien `#salon-CODE`). Chacun joue depuis son appareil.
+- **Seul** : sudoku classique, 10 niveaux, notes au crayon, doublons signalés, indices.
 
 ## Règles
 
@@ -35,6 +37,27 @@ Chaque problème coûte un jeton d'erreur. Grille complète : victoire. Plus de 
 
 Calibrage par simulation : voir [test/RESULTATS.md](test/RESULTATS.md).
 
+## Sudoku solo : 10 niveaux
+
+Les grilles sont générées à l'avance (`npm run build:solo`) puis mélangées à chaque partie
+(chiffres, lignes et colonnes dans leurs bandes, bandes, symétrie), ce qui conserve la solution
+unique et la difficulté. Chaque grille est classée par un résolveur « humain »
+(`scripts/grader.js`) selon la technique la plus avancée dont elle a besoin. Aucune ne demande
+de deviner.
+
+| Niveau | Chiffres de départ | Technique la plus avancée |
+|---|---|---|
+| 1. Débutant | 46–50 | singletons |
+| 2. Très facile | 40–45 | singletons |
+| 3. Facile | 35–39 | singletons |
+| 4. Moyen | 30–34 | singletons |
+| 5. Intermédiaire | 27–33 | candidats verrouillés |
+| 6. Difficile | 25–31 | paires |
+| 7. Très difficile | 23–30 | triplets |
+| 8. Expert | 22–29 | X-Wing |
+| 9. Maître | 21–28 | XY-Wing ou Swordfish (1 à 2 fois) |
+| 10. Extrême | 20–27 | XY-Wing ou Swordfish (3 fois ou plus) |
+
 ## Lancer en local
 
 ```bash
@@ -42,13 +65,16 @@ npm install
 npm start          # http://localhost:3000
 npm test           # tests du moteur
 npm run simulate   # calibrage des modes (60 parties par mode)
-npm run build:standalone   # dist/standalone.html, jouable sans serveur sur un écran
+npm run build:solo # régénère la banque de grilles solo (public/solo.js)
+npm run build:standalone   # dist/standalone.html : sudoku solo sans serveur
 ```
 
 ## Organisation
 
 - `public/engine.js` : moteur de jeu partagé (génération des grilles, règles, vue de chaque joueur).
+- `public/solo.js` : banque de grilles du sudoku solo (générée).
 - `public/index.html`, `public/app.js` : interface.
+- `scripts/grader.js` : résolveur par techniques, pour classer les grilles.
 - `server.js` : serveur HTTP + WebSocket (`/ws`). L'état complet des parties reste sur le
   serveur ; chaque joueur ne reçoit que sa propre fiche.
 - `test/` : tests et simulation des modes.

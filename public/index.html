@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lignes contre colonnes</title>
-<meta name="claude:search" content="Jeu de sudoku coopératif pour deux joueurs : chacun garde une fiche secrète de chiffres, l'un répond pour les lignes, l'autre pour les colonnes, par OK ou problème. Cinq modes de difficulté, notes au crayon, journal des réponses, partie sur un même écran. Plateau blanc sur tapis de jeu vert, dans l'esprit de Hanabi.">
+<meta name="claude:search" content="Jeu de sudoku coopératif pour deux joueurs : chacun garde une fiche secrète de chiffres, l'un répond pour les lignes, l'autre pour les colonnes, par OK ou problème. Cinq modes de difficulté, notes au crayon, journal des réponses, plus un sudoku solo classique en trois niveaux. Plateau blanc sur tapis de jeu vert, dans l'esprit de Hanabi.">
 <meta name="description" content="Un sudoku à deux où chacun garde la moitié des indices.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='6' fill='%2322302d'/%3E%3Cg fill='%23fff'%3E%3Crect x='2' y='2' width='8' height='8' rx='2'/%3E%3Crect x='11' y='2' width='8' height='8'/%3E%3Crect x='20' y='2' width='8' height='8' rx='2'/%3E%3Crect x='2' y='11' width='8' height='8'/%3E%3Crect x='11' y='11' width='8' height='8'/%3E%3Crect x='20' y='11' width='8' height='8'/%3E%3Crect x='2' y='20' width='8' height='8' rx='2'/%3E%3Crect x='11' y='20' width='8' height='8'/%3E%3Crect x='20' y='20' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
    PICTURE: la grille commune, grande ; A = rayures horizontales ambre, B = rayures verticales corail
    COLOUR and TYPE: feutre vert profond, plateau blanc, ambre et corail ; Fredoka pour titres et chiffres, Rubik pour le texte
    LAYOUT: accueil = titre + croisement lignes/colonnes + modes ; partie = plateau à gauche, actions à droite */
-:root{color-scheme:light dark;--felt:light-dark(#14594f,#0c302b);--felt2:light-dark(#0e463e,#08221e);--on-felt:#f3f7f4;--on-felt2:light-dark(#bfd8d1,#9db9b2);--bg:light-dark(#f4f6f3,#101614);--card:light-dark(#ffffff,#18211f);--card2:light-dark(#f1f4f2,#202b28);--ink:light-dark(#1b2422,#e8eee9);--soft:light-dark(#5b6864,#9aa8a3);--line:light-dark(#dde3e0,#2a3633);--thick:light-dark(#22302d,#8c9b96);--a:#f2b632;--a-ink:light-dark(#8a6414,#dcbb6e);--a-bg:light-dark(#fdf1d3,#3a2c08);--b:#ff6b5a;--b-ink:light-dark(#9c4a3d,#d9a196);--b-bg:light-dark(#ffe3df,#40140f);--ok:light-dark(#1f7a4d,#6fd49c);--ko:light-dark(#c4362a,#ff9184);--hl:light-dark(#eef3f1,#1f2b28);--secret:light-dark(#eef2f0,#222c29);--secret-ink:light-dark(#4f5c58,#a9b7b2)}
+:root{color-scheme:light dark;--felt:light-dark(#14594f,#0c302b);--felt2:light-dark(#0e463e,#08221e);--on-felt:#f3f7f4;--on-felt2:light-dark(#bfd8d1,#9db9b2);--bg:light-dark(#f4f6f3,#101614);--card:light-dark(#ffffff,#18211f);--card2:light-dark(#f1f4f2,#202b28);--ink:light-dark(#1b2422,#e8eee9);--soft:light-dark(#5b6864,#9aa8a3);--line:light-dark(#dde3e0,#2a3633);--thick:light-dark(#22302d,#8c9b96);--a:#f2b632;--a-ink:light-dark(#8a6414,#dcbb6e);--a-bg:light-dark(#fdf1d3,#3a2c08);--b:#ff6b5a;--b-ink:light-dark(#9c4a3d,#d9a196);--b-bg:light-dark(#ffe3df,#40140f);--ok:light-dark(#1f7a4d,#6fd49c);--ko:light-dark(#c4362a,#ff9184);--hl:light-dark(#eef3f1,#1f2b28);--secret:light-dark(#eef2f0,#222c29);--solo-ink:light-dark(#1d6a5e,#8fd1c2);--secret-ink:light-dark(#4f5c58,#a9b7b2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -62,10 +62,12 @@ button{cursor:pointer}
     <button class="brand" id="home" aria-label="Retour à l'accueil"><span class="logo" id="logo" aria-hidden="true"></span><b>Lignes contre colonnes</b></button>
     <div class="stat" id="stat" hidden>
       <div>Mode<b id="sMode">–</b></div>
-      <div>Tour<b id="sTurn">–</b></div>
-      <div>Jetons d'erreur<div class="dots" id="sLives"></div></div>
-      <div>Questions<b id="sQs">–</b></div>
-      <div id="sRoomBox" hidden>Salon<b id="sRoom">–</b></div>
+      <div data-only="duo">Tour<b id="sTurn">–</b></div>
+      <div data-only="duo">Jetons d'erreur<div class="dots" id="sLives"></div></div>
+      <div data-only="duo">Questions<b id="sQs">–</b></div>
+      <div data-only="duo" id="sRoomBox">Salon<b id="sRoom">–</b></div>
+      <div data-only="solo">Temps<b id="sTime">0:00</b></div>
+      <div data-only="solo">Cases à remplir<b id="sLeft">–</b></div>
     </div>
   </div>
 </header>
@@ -100,6 +102,17 @@ button{cursor:pointer}
 .row{display:flex;gap:8px}.row .field{flex:1}
 .code{text-transform:uppercase;letter-spacing:.2em;font:600 18px Fredoka,sans-serif}
 .err{color:var(--ko);font-size:14px;margin:0;min-height:1.4em}
+.gocard.wide{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:center;gap:12px 14px}
+.gocard.wide .intro{grid-column:1/-1}.gocard.wide .err{grid-column:1/-1;min-height:0}.gocard.wide .err:empty{display:none}
+.gocard .intro p{margin-top:4px}
+.solo{margin-top:clamp(28px,4vw,44px)}
+.solo h2{font-size:26px}
+.solo>p{color:var(--on-felt2);margin:6px 0 14px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.slv .lvl i{width:9px}
+.slv{border:0;background:var(--card);color:var(--ink);border-radius:16px;padding:16px;text-align:left;display:grid;gap:6px;transition:transform .15s}
+.slv:hover{transform:translateY(-2px)}
+.slv h3{font-size:20px}.slv span{font-size:14px;color:var(--soft)}
 </style>
 <main id="lobby" class="band lobby">
   <div class="wrap">
@@ -112,22 +125,22 @@ button{cursor:pointer}
       <div class="hero-board"><div class="board" id="heroBoard" role="img" aria-label="Une grille de sudoku tirée au hasard"></div><small>Touche la grille pour en tirer une autre</small></div>
     </div>
     <section class="modes" aria-labelledby="mh">
-      <h2 id="mh">Choisis un mode</h2>
+      <h2 id="mh">À deux : choisis un mode</h2>
       <div class="mgrid" id="modes"></div>
       <div class="go">
-        <div class="gocard">
-          <h3>Sur cet écran</h3>
-          <p>Vous jouez à tour de rôle sur le même appareil ; un écran cache la fiche de l'autre.</p>
-          <button class="btn main" id="bLocal">Jouer sur cet écran</button>
-        </div>
-        <div class="gocard" id="onlineCard">
-          <h3>En ligne, chacun chez soi</h3>
+        <div class="gocard wide" id="onlineCard">
+          <div class="intro"><h3>Jouer à deux, chacun chez soi</h3><p>Crée un salon et envoie le code à ton partenaire, ou rejoins le sien.</p></div>
           <input class="field" id="name" maxlength="20" placeholder="Ton prénom" autocomplete="nickname">
           <button class="btn main" id="bCreate">Créer un salon</button>
           <div class="row"><input class="field code" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Code du salon"><button class="btn" id="bJoin">Rejoindre</button></div>
           <p class="err" id="lobbyErr"></p>
         </div>
       </div>
+    </section>
+    <section class="solo" aria-labelledby="sh">
+      <h2 id="sh">Ou seul : sudoku classique</h2>
+      <p>Dix niveaux, du débutant à l'extrême. Chaque grille a une seule solution et se résout par logique, sans jamais deviner.</p>
+      <div class="sgrid" id="soloLevels"></div>
     </section>
   </div>
 </main>
@@ -172,6 +185,7 @@ button{cursor:pointer}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .cell.last .dg{animation:land .45s}
 @keyframes land{0%{transform:scale(1.8);opacity:0}100%{transform:scale(1)}}
+.cell.by-S{color:var(--solo-ink);font-weight:500}.cell.bad{background:var(--b-bg)}.cell.bad .dg{color:var(--ko)}
 .cell.by-A{color:var(--a-ink)}.cell.by-B{color:var(--b-ink)}.cell.by-P{color:var(--ink)}
 .own{position:absolute;inset:9%;border-radius:7px;background:var(--secret);display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:500;color:var(--secret-ink)}
 .cell.partner::before{content:"";position:absolute;right:4px;top:4px;width:22%;height:22%;border-radius:4px}
@@ -206,6 +220,7 @@ button{cursor:pointer}
 .token{width:44px;height:44px;border-radius:50%;flex:none}
 .token.A{background:var(--a) repeating-linear-gradient(0deg,#3d290055 0 3px,transparent 3px 8px)}
 .token.B{background:var(--b) repeating-linear-gradient(90deg,#4a0f0855 0 3px,transparent 3px 8px)}
+.token.S{background:repeating-linear-gradient(0deg,#ffffff50 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,#ffffff50 0 2px,transparent 2px 9px),var(--solo-ink)}
 .who h2{font-size:22px}
 .who p{margin:2px 0 0;font-size:14px;color:var(--soft)}
 .hint{margin:0;font-size:14px;color:var(--soft);min-height:2.6em}
@@ -215,7 +230,7 @@ button{cursor:pointer}
 .pad button[aria-pressed=true]{background:var(--thick);color:var(--card);border-color:var(--thick)}
 .pad button.done{opacity:.35}
 .pad.pencil button{border-style:dashed}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
 @media(max-width:420px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .acts .btn{padding:8px 4px;font-size:14px}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -230,7 +245,7 @@ button{cursor:pointer}
 .legend span[style]::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
 .sw{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font:600 15px/1 Fredoka,sans-serif;border:1px solid var(--line);background:var(--card)}
 .sw.own{position:relative;inset:auto;font-size:13px;border:0;background:var(--secret);color:var(--secret-ink)}
-.sw.by-P{color:var(--ink)}.sw.by-A{color:var(--a-ink)}.sw.by-B{color:var(--b-ink)}
+.sw.by-P{color:var(--ink)}.sw.by-S{color:var(--solo-ink)}.sw.bad{color:var(--ko);background:var(--b-bg)}.sw.by-A{color:var(--a-ink)}.sw.by-B{color:var(--b-ink)}
 </style>
       <aside class="panel" aria-live="polite">
         <div class="who"><span class="token A" id="pTok"></span><div><h2 id="pTitle">–</h2><p id="pSub"></p></div></div>
@@ -241,6 +256,8 @@ button{cursor:pointer}
           <button class="btn" id="aAsk">Question</button>
           <button class="btn" id="aErase">Effacer</button>
           <button class="btn" id="aPass">Passer</button>
+          <button class="btn" id="aHint">Indice</button>
+          <button class="btn" id="aNew">Nouvelle grille</button>
         </div>
         <div class="tools">
           <button class="btn toggle" id="aPencil" aria-pressed="false">Crayon (notes)</button>
@@ -248,7 +265,7 @@ button{cursor:pointer}
         </div>
         <p class="msg" id="msg"></p>
         <div class="legend" id="legend"></div>
-        <div>
+        <div id="logBox">
           <h3 style="font-size:17px;margin-bottom:8px">Journal (public)</h3>
           <ul class="log" id="log"></ul>
         </div>
@@ -278,6 +295,7 @@ button{cursor:pointer}
       <div><h3>Mise en place</h3><p>Les chiffres de départ d'un sudoku sont partagés entre deux fiches secrètes, plus quelques-uns posés d'office sur la grille selon le mode. Ensemble, ils donnent une solution unique ; une fiche seule ne suffit jamais.</p></div>
       <div><h3>À ton tour, une action</h3><ul><li><b>Poser</b> un chiffre, jamais un chiffre de ta fiche : c'est à l'autre de le trouver.</li><li><b>Question</b> : « y a-t-il un 7 dans cette ligne (ou colonne) sur ta fiche ? »</li><li><b>Effacer</b> un chiffre posé, ou <b>passer</b>.</li></ul></div>
       <div><h3>La réponse</h3><p>A ne vérifie que les lignes de sa fiche, B que les colonnes. « Problème » si le chiffre y figure déjà ailleurs, ou si la fiche prévoit autre chose dans cette case. Chaque problème coûte un jeton.</p></div>
+      <div><h3>En solo</h3><p>Sudoku classique : chaque ligne, chaque colonne et chaque région 3×3 contient une fois les chiffres de 1 à 9. Dix niveaux, classés selon la technique la plus avancée dont la grille a besoin ; aucune ne demande de deviner.</p></div>
       <div><h3>Fin de partie</h3><p>Grille complète : vous gagnez. Plus de jetons : vous perdez. Selon le mode, terminer une région 3×3 rend un jeton. Un « OK » ne prouve rien d'autre que l'absence de contradiction.</p></div>
     </div>
     <table class="mt stack" id="modeTable"><caption>Les cinq modes</caption><thead><tr><th>Mode</th><th>Cases de l'autre</th><th>Chiffres secrets / posés d'office</th><th>Jetons / questions</th><th>Région terminée</th></tr></thead><tbody></tbody></table>
@@ -286,6 +304,7 @@ button{cursor:pointer}
 </section>
 
 <script src="engine.js"></script>
+<script src="solo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
