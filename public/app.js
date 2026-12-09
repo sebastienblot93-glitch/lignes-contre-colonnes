@@ -60,9 +60,56 @@
   $('soloLevels').innerHTML = SOLO.LEVELS.map(lv => `<button class="slv" data-solo="${lv.id}">
       <span class="lvl" aria-label="Niveau ${lv.id} sur 10">${[...Array(10).keys()].map(k => `<i class="${k < lv.id ? 'on' : ''}"></i>`).join('')}</span>
       <h3>${lv.id}. ${lv.name}</h3><span>${lv.min}–${lv.max} chiffres · ${esc(lv.tech)}</span></button>`).join('');
-  $('name').value = store.name || '';
+  // Un seul pseudo pour le jeu à deux et le solo.
+  document.querySelectorAll('.pseudo').forEach(inp => {
+    inp.value = store.name || '';
+    inp.addEventListener('input', () => {
+      const v = inp.value.slice(0, 20);
+      document.querySelectorAll('.pseudo').forEach(o => { if (o !== inp) o.value = v; });
+      store.name = v.trim(); save();
+      clearTimeout(S.nameTimer); S.nameTimer = setTimeout(loadPlayer, 600);
+    });
+  });
+  if (!ONLINE) {
+    $('scores').innerHTML = '<p class="sc-note">Les classements et l’historique par pseudo sont sur la <a href="https://lignes-contre-colonnes.onrender.com">version en ligne</a>.</p>';
+    $('soloWho').hidden = true;
+  }
   if (!ONLINE) $('onlineCard').innerHTML = '<div class="intro"><h3>Jouer à deux, chacun chez soi</h3><p>Le jeu à deux se joue sur la version en ligne : chacun ouvre le site sur son appareil.</p></div><a class="btn main" href="https://lignes-contre-colonnes.onrender.com">Ouvrir le jeu en ligne</a>';
 
+  // ---------- Classements et historique ----------
+  const scLevel = () => store.scoreLevel || store.soloLevel || 1;
+  const frDay = d => {
+    const today = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    if (d === today) return "Aujourd'hui";
+    return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  function rankHTML(list) {
+    const me = myName().toLowerCase();
+    if (!list || !list.length) return '<li class="empty" style="display:block">Aucun temps pour l’instant.</li>';
+    return list.map(r => `<li class="${r.pseudo.toLowerCase() === me ? 'me' : ''}"><b>${esc(r.pseudo)}</b><time>${fmt(r.ms)}${r.hints ? `<small>${r.hints} ind.</small>` : ''}</time></li>`).join('');
+  }
+  async function loadBoard() {
+    if (!ONLINE) return;
+    const lv = scLevel();
+    $('scLevels').innerHTML = SOLO.LEVELS.map(x => `<button role="tab" data-sclv="${x.id}" aria-selected="${x.id === lv}" title="${esc(x.name)}">${x.id}</button>`).join('');
+    const b = await getJSON('/api/scores/level/' + lv);
+    if (scLevel() !== lv) return;
+    $('scToday').innerHTML = b ? rankHTML(b.today) : '<li class="empty" style="display:block">Classement indisponible.</li>';
+    $('scAll').innerHTML = b ? rankHTML(b.all) : '';
+  }
+  async function loadPlayer() {
+    if (!ONLINE) return;
+    const me = myName();
+    $('scMeTitle').textContent = me ? `Historique de ${me}` : 'Ton historique';
+    if (!me) { $('scMe').innerHTML = '<p class="empty">Choisis un pseudo pour garder tes temps.</p>'; return; }
+    const h = await getJSON('/api/scores/player/' + encodeURIComponent(me));
+    if (myName() !== me) return;
+    if (!h || !h.days || !h.days.length) { $('scMe').innerHTML = '<p class="empty">Aucune grille terminée pour l’instant.</p>'; return; }
+    const lvName = id => (SOLO.LEVELS.find(x => x.id === id) || {}).name;
+    $('scMe').innerHTML = `<div class="recs">${Object.entries(h.records).map(([k, ms]) => `<span>Niv. ${k} : ${fmt(ms)}</span>`).join('')}</div>` +
+      h.days.slice(0, 30).map((d, k) => `<details class="day" ${k === 0 ? 'open' : ''}><summary><b>${esc(frDay(d.day))}</b><span>${d.count} grille${d.count > 1 ? 's' : ''} · <time>${fmt(d.total)}</time></span></summary>
+        <ul>${d.games.map(g => `<li><span>${g.level}. ${esc(lvName(g.level))}${g.hints ? ` · ${g.hints} ind.` : ''}</span><time>${fmt(g.ms)}</time></li>`).join('')}</ul></details>`).join('');
+  }
   function show(screen) {
     S.screen = screen;
     $('lobby').hidden = screen !== 'lobby';
@@ -73,6 +120,7 @@
     document.querySelectorAll('[data-only=solo]').forEach(el => { el.hidden = !S.solo; });
     if (screen === 'game' && S.net) $('sRoomBox').hidden = false;
     $('rules').hidden = screen !== 'lobby';
+    if (screen === 'lobby') { loadBoard(); loadPlayer(); }
   }
 
   // ---------- Vue courante ----------
@@ -263,23 +311,47 @@
   function closeNet() { if (!S.net) return; const ws = S.net.ws; S.net.dead = true; S.net = null; try { ws && ws.send(JSON.stringify({ t: 'leave' })); ws && ws.close(); } catch (e) { /* déjà fermé */ } history.replaceState(null, '', location.pathname); }
   const shareLink = code => location.origin + location.pathname + '#salon-' + code;
   function online(first) { S.solo = null; stopClock(); resetUI(); S.net = { ws: null, code: null, me: null, players: null, view: null }; connect(first); }
-  const myName = () => { const n = $('name').value.trim().slice(0, 20); store.name = n; save(); return n; };
+  const myName = () => (store.name || '').trim().slice(0, 20);
 
   // ---------- Sudoku solo ----------
   let clock = null;
   const stopClock = () => { if (clock) clearInterval(clock); clock = null; };
-  const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-  function startSolo(levelId) {
+  const fmt = ms => {
+    const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+  };
+  async function startSolo(levelId) {
     closeNet();
-    const p = SOLO.newSolo(levelId);
-    S.solo = { level: levelId, givens: p.givens, sol: L.solve(p.givens, 1).first, g: p.givens.slice(), start: Date.now(), end: 0, hints: 0 };
+    let p = null, token = null;
+    if (ONLINE) {
+      try {
+        const r = await fetch('/api/solo/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ level: levelId }) });
+        if (r.ok) { const j = await r.json(); p = { givens: j.givens }; token = j.token; }
+      } catch (e) { /* hors ligne : partie non chronométrée par le serveur */ }
+    }
+    if (!p) p = SOLO.newSolo(levelId);
+    S.solo = { level: levelId, givens: p.givens, sol: L.solve(p.givens, 1).first, g: p.givens.slice(), start: Date.now(), end: 0, hints: 0, token, result: null, best: null };
     store.soloLevel = levelId; save();
     resetUI();
     show('game');
     stopClock();
     clock = setInterval(() => { if (S.solo && !S.solo.end) $('sTime').textContent = fmt(Date.now() - S.solo.start); }, 1000);
     render();
+    const me = myName();
+    if (ONLINE && me) getJSON('/api/scores/player/' + encodeURIComponent(me)).then(h => { if (S.solo && h && h.records) { S.solo.best = h.records[levelId] || null; render(); } });
   }
+  async function submitSolo() {
+    const o = S.solo;
+    if (!o.token) { o.result = { offline: true }; return render(); }
+    o.result = { pending: true }; render();
+    try {
+      const r = await fetch('/api/solo/finish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: o.token, grid: o.g, pseudo: myName(), hints: o.hints }) });
+      o.result = await r.json();
+      store.scoreLevel = o.level; save();
+    } catch (e) { o.result = { error: "Le temps n'a pas pu être envoyé." }; }
+    if (S.solo === o) render();
+  }
+  const getJSON = url => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
   function leaveGame() { closeNet(); S.solo = null; stopClock(); show('lobby'); }
   const conflicts = g => {
     const bad = new Set();
@@ -303,6 +375,8 @@
     $('sMode').textContent = `Solo · ${lv.name}`;
     $('sTime').textContent = fmt((o.end || Date.now()) - o.start);
     $('sLeft').textContent = o.g.filter(x => !x).length;
+    $('sBestBox').hidden = !o.best;
+    if (o.best) $('sBest').textContent = fmt(o.best);
     $('banner').hidden = true;
     $('pTok').className = 'token S';
     $('pTitle').textContent = done ? 'Grille terminée !' : `Niveau ${lv.id} · ${lv.name}`;
@@ -323,15 +397,25 @@
     $('logBox').hidden = true;
     const c = $('cover');
     c.hidden = !done;
-    if (done) c.innerHTML = `<div class="big ok">Bravo !</div><p>${lv.name} terminé en ${fmt(o.end - o.start)}${o.hints ? `, avec ${o.hints} indice${o.hints > 1 ? 's' : ''}` : ', sans indice'}.</p>
+    if (done) c.innerHTML = `<div class="big ok">Bravo !</div><p>${lv.name} terminé en ${fmt(o.end - o.start)}${o.hints ? `, avec ${o.hints} indice${o.hints > 1 ? 's' : ''}` : ', sans indice'}.</p>${resultHTML(o)}
       <div class="acts2"><button class="btn main" id="sAgain">Nouvelle grille</button>${lv.id < 10 ? `<button class="btn" id="sNext">Niveau ${lv.id + 1}</button>` : ''}<button class="btn" id="sMenu">Accueil</button></div>`;
+  }
+  function resultHTML(o) {
+    const r = o.result;
+    if (!r || r.offline) return ONLINE ? '' : '<p>Les temps sont enregistrés sur la version en ligne du jeu.</p>';
+    if (r.pending) return '<p>Enregistrement du temps…</p>';
+    if (r.error) return `<p>${esc(r.error)}</p>`;
+    const pen = r.hints ? ` (dont ${fmt(r.hints * 30000)} de pénalité pour ${r.hints} indice${r.hints > 1 ? 's' : ''})` : '';
+    if (!r.saved) return `<p>Temps officiel : <b>${fmt(r.ms)}</b>${pen}. Indique un pseudo sur l'accueil pour garder tes temps.</p>`;
+    const nth = n => (n === 1 ? '1er' : n + 'e');
+    return `<p>Temps officiel : <b>${fmt(r.ms)}</b>${pen}, enregistré pour <b>${esc(myName())}</b>.<br>${nth(r.rank.today)} du jour, ${nth(r.rank.all)} de tous les temps${r.record ? '. Nouveau record perso !' : '.'}</p>`;
   }
   function soloWrite(d) {
     const o = S.solo;
     if (o.end || S.sel < 0 || o.givens[S.sel]) return;
     if (S.pencil) { if (!o.g[S.sel]) notes()[S.sel] ^= 1 << d; }
     else { o.g[S.sel] = o.g[S.sel] === d ? 0 : d; if (o.g[S.sel]) { notes()[S.sel] = 0; for (let j = 0; j < 81; j++) if (L.same(j, S.sel)) notes()[j] &= ~(1 << d); } }
-    if (o.g.every((v, i) => v === o.sol[i])) { o.end = Date.now(); stopClock(); }
+    if (o.g.every((v, i) => v === o.sol[i])) { o.end = Date.now(); stopClock(); submitSolo(); }
     S.msg = '';
     render();
   }
@@ -374,6 +458,7 @@
     const v = view();
     if (t.dataset.mode) { S.mode = t.dataset.mode; store.mode = S.mode; save(); renderModes(); return; }
     if (t.dataset.solo) { startSolo(+t.dataset.solo); return; }
+    if (t.dataset.sclv) { store.scoreLevel = +t.dataset.sclv; save(); loadBoard(); return; }
     if (S.solo && S.screen === 'game' && soloClick(t)) return;
     if (t.dataset.i !== undefined && S.screen === 'game') {
       if (!secretsShown() || !v || v.status !== 'play') return;

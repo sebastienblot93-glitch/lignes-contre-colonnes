@@ -8,6 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const L = require('./public/engine.js');
+const scores = require('./scores.js');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -17,10 +18,48 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json',
 };
 
+// ---------- API des temps solo ----------
+const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+const hits = new Map(); // limite simple : 60 écritures par minute et par adresse
+setInterval(() => hits.clear(), 60000);
+function readBody(req) {
+  return new Promise((ok, ko) => {
+    let n = 0; const parts = [];
+    req.on('data', c => { n += c.length; if (n > 4096) { ko(new Error('trop gros')); req.destroy(); } else parts.push(c); });
+    req.on('end', () => { try { ok(JSON.parse(Buffer.concat(parts).toString() || '{}')); } catch (e) { ko(e); } });
+    req.on('error', ko);
+  });
+}
+async function api(req, res, p) {
+  try {
+    if (req.method === 'POST') {
+      const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      const n = (hits.get(ip) || 0) + 1; hits.set(ip, n);
+      if (n > 60) return json(res, 429, { error: 'Trop de requêtes, réessaie dans une minute.' });
+      const body = await readBody(req);
+      if (p === '/api/solo/start') {
+        const g = scores.startGame(+body.level);
+        return g ? json(res, 200, g) : json(res, 400, { error: 'Niveau inconnu.' });
+      }
+      if (p === '/api/solo/finish') { const r = await scores.finish(body); return json(res, r.error ? 400 : 200, r); }
+    } else if (req.method === 'GET') {
+      let m = /^\/api\/scores\/level\/(\d{1,2})$/.exec(p);
+      if (m && +m[1] >= 1 && +m[1] <= 10) return json(res, 200, await scores.board(+m[1]));
+      m = /^\/api\/scores\/player\/(.{1,60})$/.exec(p);
+      if (m) { const r = await scores.player(m[1]); return json(res, r.error ? 400 : 200, r); }
+    }
+    return json(res, 404, { error: 'Introuvable.' });
+  } catch (e) {
+    console.error('API', p, e.message);
+    return json(res, 500, { error: 'Le classement est momentanément indisponible.' });
+  }
+}
+
 const server = http.createServer((req, res) => {
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { p = '/'; }
   if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+  if (p.startsWith('/api/')) return api(req, res, p);
   if (p === '/') p = '/index.html';
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }

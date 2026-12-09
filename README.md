@@ -58,12 +58,28 @@ de deviner.
 | 9. Maître | 21–28 | XY-Wing ou Swordfish (1 à 2 fois) |
 | 10. Extrême | 20–27 | XY-Wing ou Swordfish (3 fois ou plus) |
 
+### Classements et historique par pseudo
+
+Chaque partie solo est chronométrée par le serveur : au début, il remet un jeton signé
+(niveau, grille, heure de départ) ; à la fin, il vérifie le jeton et la grille, puis calcule
+le temps. Chaque indice ajoute 30 s. Le temps est enregistré au pseudo choisi, avec le jour
+(heure de Paris). Un même pseudo, quelle que soit la casse, réunit tous ses temps.
+
+- `GET /api/scores/level/:niveau` : meilleurs temps du jour et de tous les temps (un temps par pseudo).
+- `GET /api/scores/player/:pseudo` : historique jour par jour et record par niveau.
+
+Variables d'environnement :
+
+- `DATABASE_URL` : adresse Postgres (Neon, par exemple). Sans elle, les temps restent en
+  mémoire et disparaissent au redémarrage.
+- `SCORE_SECRET` : clé de signature des jetons de partie (une valeur aléatoire suffit).
+
 ## Lancer en local
 
 ```bash
 npm install
 npm start          # http://localhost:3000
-npm test           # tests du moteur
+npm test           # tests du moteur et de l'API des temps
 npm run simulate   # calibrage des modes (60 parties par mode)
 npm run build:solo # régénère la banque de grilles solo (public/solo.js)
 npm run build:standalone   # dist/standalone.html : sudoku solo sans serveur
@@ -77,6 +93,7 @@ npm run build:standalone   # dist/standalone.html : sudoku solo sans serveur
 - `scripts/grader.js` : résolveur par techniques, pour classer les grilles.
 - `server.js` : serveur HTTP + WebSocket (`/ws`). L'état complet des parties reste sur le
   serveur ; chaque joueur ne reçoit que sa propre fiche.
+- `scores.js` : chronométrage et enregistrement des temps solo (Postgres ou mémoire).
 - `test/` : tests et simulation des modes.
 
 ## Déployer sur Render

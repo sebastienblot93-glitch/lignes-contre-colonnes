@@ -7,3 +7,8 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
+    envVars:
+      - key: SCORE_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

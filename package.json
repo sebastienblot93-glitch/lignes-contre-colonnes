@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/engine.test.js",
+    "test": "node test/engine.test.js && node test/api.test.js",
     "simulate": "node test/simulate.js 60",
     "build:standalone": "node scripts/build-standalone.js",
     "build:solo": "node scripts/build-solo-bank.js 30"
@@ -14,6 +14,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "ws": "^8.18.0"
   },
   "license": "UNLICENSED",

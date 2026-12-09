@@ -68,6 +68,7 @@ button{cursor:pointer}
       <div data-only="duo" id="sRoomBox">Salon<b id="sRoom">–</b></div>
       <div data-only="solo">Temps<b id="sTime">0:00</b></div>
       <div data-only="solo">Cases à remplir<b id="sLeft">–</b></div>
+      <div data-only="solo" id="sBestBox">Ton record<b id="sBest">–</b></div>
     </div>
   </div>
 </header>
@@ -98,7 +99,7 @@ button{cursor:pointer}
 .gocard{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start}
 .gocard h3{font-size:19px}
 .gocard p{margin:0;font-size:14px;color:var(--soft)}
-.field{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px;width:100%}
+.field{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);font-size:16px;width:100%}
 .row{display:flex;gap:8px}.row .field{flex:1}
 .code{text-transform:uppercase;letter-spacing:.2em;font:600 18px Fredoka,sans-serif}
 .err{color:var(--ko);font-size:14px;margin:0;min-height:1.4em}
@@ -113,6 +114,35 @@ button{cursor:pointer}
 .slv{border:0;background:var(--card);color:var(--ink);border-radius:16px;padding:16px;text-align:left;display:grid;gap:6px;transition:transform .15s}
 .slv:hover{transform:translateY(-2px)}
 .slv h3{font-size:20px}.slv span{font-size:14px;color:var(--soft)}
+.who-solo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}
+.who-solo label{font-weight:500}
+.who-solo .field{max-width:240px;flex:1 1 180px}
+.who-solo span{font-size:14px;color:var(--on-felt2)}
+.scores{margin-top:14px;background:var(--card);color:var(--ink);border-radius:16px;padding:18px;display:grid;gap:14px}
+.sc-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.sc-top h3{font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{min-width:38px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:600 15px Fredoka,sans-serif}
+.chips button[aria-selected=true]{background:var(--thick);border-color:var(--thick);color:var(--card)}
+.sc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.sc-cols h4{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
+.rank{margin:0;padding:0;list-style:none;display:grid;gap:2px;counter-reset:r}
+.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 6px;border-radius:8px;font-size:15px;counter-increment:r}
+.rank li::before{content:counter(r);color:var(--soft);font-size:13px;text-align:right}
+.rank li.me{background:var(--a-bg)}
+.rank li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank time,.day time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank small{color:var(--soft);font-size:12px;margin-left:4px}
+.empty{color:var(--soft);font-size:14px;margin:0}
+.day{border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+.day summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;list-style:none;min-height:32px;align-items:center}
+.day summary::-webkit-details-marker{display:none}
+.day summary b{font-weight:500}
+.day ul{margin:4px 0 2px;padding:0;list-style:none;display:grid;gap:2px;color:var(--soft)}
+.day li{display:flex;justify-content:space-between;gap:8px}
+.recs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.recs span{font-size:12px;background:var(--card2);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.sc-note{margin:0;font-size:13px;color:var(--soft)}
 </style>
 <main id="lobby" class="band lobby">
   <div class="wrap">
@@ -130,7 +160,7 @@ button{cursor:pointer}
       <div class="go">
         <div class="gocard wide" id="onlineCard">
           <div class="intro"><h3>Jouer à deux, chacun chez soi</h3><p>Crée un salon et envoie le code à ton partenaire, ou rejoins le sien.</p></div>
-          <input class="field" id="name" maxlength="20" placeholder="Ton prénom" autocomplete="nickname">
+          <input class="field pseudo" id="name" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname" aria-label="Ton pseudo">
           <button class="btn main" id="bCreate">Créer un salon</button>
           <div class="row"><input class="field code" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Code du salon"><button class="btn" id="bJoin">Rejoindre</button></div>
           <p class="err" id="lobbyErr"></p>
@@ -140,7 +170,17 @@ button{cursor:pointer}
     <section class="solo" aria-labelledby="sh">
       <h2 id="sh">Ou seul : sudoku classique</h2>
       <p>Dix niveaux, du débutant à l'extrême. Chaque grille a une seule solution et se résout par logique, sans jamais deviner.</p>
+      <div class="who-solo" id="soloWho"><label for="soloName">Ton pseudo</label><input class="field pseudo" id="soloName" maxlength="20" placeholder="Ton pseudo" autocomplete="nickname"><span id="soloWhoNote">Chaque grille terminée s'ajoute à ton historique du jour.</span></div>
       <div class="sgrid" id="soloLevels"></div>
+      <div class="scores" id="scores">
+        <div class="sc-top"><h3>Classements</h3><div class="chips" id="scLevels" role="tablist" aria-label="Niveau"></div></div>
+        <div class="sc-cols">
+          <div><h4>Aujourd'hui</h4><ol class="rank" id="scToday"></ol></div>
+          <div><h4>Meilleurs temps</h4><ol class="rank" id="scAll"></ol></div>
+          <div><h4 id="scMeTitle">Ton historique</h4><div id="scMe"></div></div>
+        </div>
+        <p class="sc-note">Temps mesurés par le serveur, du début à la fin de la grille. Chaque indice ajoute 30 s. Un même pseudo réunit tous ses temps, jour après jour.</p>
+      </div>
     </section>
   </div>
 </main>
