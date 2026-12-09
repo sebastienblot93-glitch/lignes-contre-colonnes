@@ -332,7 +332,7 @@
     else if (e.key === 'Backspace' || e.key === 'Delete') doAction({ type: 'erase' });
     else if (e.key === 'n' || e.key === 'N') { S.pencil = !S.pencil; render(); }
   });
-  $('joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  if ($('joinCode')) $('joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
 
   // Lien d'invitation : #salon-ABCD
   const m = /^#salon-([A-Z0-9]{4})$/.exec(location.hash);
