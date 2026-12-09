@@ -20,16 +20,32 @@
   };
 
   // ---------- Accueil ----------
-  const crossCells = () => {
-    const out = [];
-    for (let i = 0; i < 81; i++) {
-      const r = (i / 9) | 0, c = i % 9, onR = r === 4, onC = c === 4;
-      const k = onR && onC ? 'x' : onR ? 'r' : onC ? 'c' : '';
-      out.push(`<span class="${k}">${k === 'x' ? '?' : k ? (((r * 3 + c) % 9) + 1) : ''}</span>`);
-    }
-    return out.join('');
-  };
-  $('cross').innerHTML = crossCells();
+  // Accueil : un carré 3×3 et une grille de sudoku tirés au hasard à chaque visite.
+  function renderLogo() {
+    const d = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    for (let i = 8; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    $('logo').innerHTML = d.map(x => `<span>${x}</span>`).join('');
+  }
+  function renderHero() {
+    const rnd = L.rng(Math.floor(Math.random() * 2 ** 31));
+    const sol = L.solve(Array(81).fill(0), 1, rnd).first;
+    const kinds = Array(81).fill('');
+    const order = [...Array(81).keys()].sort(() => rnd() - 0.5);
+    order.slice(0, 12).forEach(i => { kinds[i] = 'P'; });
+    order.slice(12, 18).forEach(i => { kinds[i] = 'A'; });
+    order.slice(18, 24).forEach(i => { kinds[i] = 'B'; });
+    order.slice(24, 34).forEach(i => { kinds[i] = 'S'; });
+    const cell = i => {
+      const k = kinds[i];
+      if (!k) return '<span class="cell"></span>';
+      if (k === 'S') return `<span class="cell"><span class="own">${sol[i]}</span></span>`;
+      return `<span class="cell by-${k}"><span class="dg">${sol[i]}</span></span>`;
+    };
+    $('heroBoard').innerHTML = [...Array(9).keys()].map(b => `<div class="box">${L.regionCells(b).map(cell).join('')}</div>`).join('');
+  }
+  renderLogo();
+  renderHero();
+  $('heroBoard').addEventListener('click', renderHero);
 
   function renderModes() {
     $('modes').innerHTML = MODES.map(m => `<button class="mode" data-mode="${m.id}" aria-pressed="${m.id === S.mode}">

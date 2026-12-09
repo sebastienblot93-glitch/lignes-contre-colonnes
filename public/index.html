@@ -6,7 +6,7 @@
 <title>Lignes contre colonnes</title>
 <meta name="claude:search" content="Jeu de sudoku coopératif pour deux joueurs : chacun garde une fiche secrète de chiffres, l'un répond pour les lignes, l'autre pour les colonnes, par OK ou problème. Cinq modes de difficulté, notes au crayon, journal des réponses, partie sur un même écran. Plateau blanc sur tapis de jeu vert, dans l'esprit de Hanabi.">
 <meta name="description" content="Un sudoku à deux où chacun garde la moitié des indices.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314594f'/%3E%3Crect x='5' y='13' width='22' height='6' rx='2' fill='%23f2b632'/%3E%3Crect x='13' y='5' width='6' height='22' rx='2' fill='%23ff6b5a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='6' fill='%2322302d'/%3E%3Cg fill='%23fff'%3E%3Crect x='2' y='2' width='8' height='8' rx='2'/%3E%3Crect x='11' y='2' width='8' height='8'/%3E%3Crect x='20' y='2' width='8' height='8' rx='2'/%3E%3Crect x='2' y='11' width='8' height='8'/%3E%3Crect x='11' y='11' width='8' height='8'/%3E%3Crect x='20' y='11' width='8' height='8'/%3E%3Crect x='2' y='20' width='8' height='8' rx='2'/%3E%3Crect x='11' y='20' width='8' height='8'/%3E%3Crect x='20' y='20' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -43,8 +43,9 @@ button{cursor:pointer}
 .top{background:var(--felt);color:var(--on-felt);padding-bottom:18px}
 .top .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;text-align:left}
-.logo{width:40px;height:40px;border-radius:10px;background:var(--felt2);position:relative;flex:none}
-.logo::before,.logo::after{content:"";position:absolute;border-radius:3px}
+.logo{width:42px;height:42px;border-radius:9px;background:var(--thick);padding:2px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;flex:none;box-shadow:0 6px 14px -8px #000a}
+.logo span{background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;font:600 11px/1 Fredoka,sans-serif}
+.logo span:first-child{border-top-left-radius:7px}.logo span:nth-child(3){border-top-right-radius:7px}.logo span:nth-child(7){border-bottom-left-radius:7px}.logo span:last-child{border-bottom-right-radius:7px}
 .logo::before{left:6px;right:6px;top:16px;height:8px;background:var(--a)}
 .logo::after{top:6px;bottom:6px;left:16px;width:8px;background:var(--b);mix-blend-mode:multiply}
 .brand b{font:600 22px Fredoka,sans-serif}
@@ -58,7 +59,7 @@ button{cursor:pointer}
 </style>
 <header class="top band">
   <div class="wrap">
-    <button class="brand" id="home" aria-label="Retour à l'accueil"><span class="logo" aria-hidden="true"></span><b>Lignes contre colonnes</b></button>
+    <button class="brand" id="home" aria-label="Retour à l'accueil"><span class="logo" id="logo" aria-hidden="true"></span><b>Lignes contre colonnes</b></button>
     <div class="stat" id="stat" hidden>
       <div>Mode<b id="sMode">–</b></div>
       <div>Tour<b id="sTurn">–</b></div>
@@ -76,9 +77,10 @@ button{cursor:pointer}
 .hero h1{font-size:clamp(36px,6vw,58px);line-height:1.02;text-wrap:balance}
 .hero p{font-size:18px;color:var(--on-felt2);max-width:46ch;margin:14px 0 18px}
 .roles{display:flex;gap:8px;flex-wrap:wrap}
-.cross{aspect-ratio:1;max-width:340px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:10px;background:var(--felt2);border-radius:18px;box-shadow:0 24px 50px -24px #000a}
-.cross span{background:#ffffff14;border-radius:4px;display:flex;align-items:center;justify-content:center;font:600 clamp(11px,2.4vw,18px) Fredoka,sans-serif;color:#ffffffc0}
-.cross span.r{background:var(--a);color:#3d2900}.cross span.c{background:var(--b);color:#4a0f08}.cross span.x{background:#fff;color:var(--felt)}
+.hero-board{max-width:360px;width:100%;margin:0 auto;display:grid;gap:10px;justify-items:center}
+.hero-board .board{width:100%;font-size:clamp(16px,3vw,24px);cursor:pointer}
+.hero-board .cell{cursor:pointer}
+.hero-board small{color:var(--on-felt2);font-size:13px}
 .modes{margin-top:clamp(28px,4vw,44px)}
 .modes h2{font-size:26px;margin-bottom:14px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
@@ -107,7 +109,7 @@ button{cursor:pointer}
         <p>Vos chiffres de départ sont répartis en deux fiches secrètes. Pour remplir la grille commune, il faudra se comprendre avec presque rien : « OK » ou « problème ».</p>
         <div class="roles"><span class="chip A"><i></i>A · gardien des lignes</span><span class="chip B"><i></i>B · gardien des colonnes</span></div>
       </div>
-      <div class="cross" id="cross" aria-hidden="true"></div>
+      <div class="hero-board"><div class="board" id="heroBoard" role="img" aria-label="Une grille de sudoku tirée au hasard"></div><small>Touche la grille pour en tirer une autre</small></div>
     </div>
     <section class="modes" aria-labelledby="mh">
       <h2 id="mh">Choisis un mode</h2>
