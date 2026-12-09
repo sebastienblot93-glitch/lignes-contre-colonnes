@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: lignes-contre-colonnes
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz

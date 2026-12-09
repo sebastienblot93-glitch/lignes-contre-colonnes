@@ -1,0 +1,16 @@
+{
+  "name": "lignes-contre-colonnes",
+  "version": "1.0.0",
+  "description": "Sudoku coopératif à deux joueurs : chacun garde une fiche secrète, l'un répond pour les lignes, l'autre pour les colonnes.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/engine.test.js",
+    "simulate": "node test/simulate.js 60",
+    "build:standalone": "node scripts/build-standalone.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "UNLICENSED",
+  "private": true
+}

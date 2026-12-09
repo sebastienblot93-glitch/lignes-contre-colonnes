@@ -1,0 +1,346 @@
+// Lignes contre colonnes — interface (même écran ou en ligne).
+{
+  'use strict';
+  const L = window.LCC;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ONLINE = !window.LCC_STANDALONE && /^https?:$/.test(location.protocol);
+  const MODES = L.MODES;
+  const yesno = b => (b ? 'visibles' : 'cachées');
+
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem('lcc') || '{}'); } catch (e) { store = {}; }
+  const save = () => { try { localStorage.setItem('lcc', JSON.stringify(store)); } catch (e) { /* stockage indisponible */ } };
+
+  const S = {
+    screen: 'lobby', mode: store.mode || 'decouverte',
+    local: null, // { st, phase: 'hidden'|'play'|'result', last }
+    net: null, // { ws, code, me, token, players, view, closed }
+    sel: -1, d: 0, pencil: false, warn: -1, msg: '', notes: {}, seen: -1, livesSeen: null, review: false,
+  };
+
+  // ---------- Accueil ----------
+  const crossCells = () => {
+    const out = [];
+    for (let i = 0; i < 81; i++) {
+      const r = (i / 9) | 0, c = i % 9, onR = r === 4, onC = c === 4;
+      const k = onR && onC ? 'x' : onR ? 'r' : onC ? 'c' : '';
+      out.push(`<span class="${k}">${k === 'x' ? '?' : k ? (((r * 3 + c) % 9) + 1) : ''}</span>`);
+    }
+    return out.join('');
+  };
+  $('cross').innerHTML = crossCells();
+
+  function renderModes() {
+    $('modes').innerHTML = MODES.map(m => `<button class="mode" data-mode="${m.id}" aria-pressed="${m.id === S.mode}">
+      <span class="lvl" aria-label="Niveau ${m.level} sur 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= m.level ? 'on' : ''}"></i>`).join('')}</span>
+      <h3>${m.name}</h3><p>${esc(m.blurb)}</p>
+      <span class="facts"><span>${m.per} secrets</span><span>${m.open} posés</span><span>${m.lives} jetons</span><span>${m.qs} questions</span></span>
+    </button>`).join('');
+    $('modeTable').tBodies[0].innerHTML = MODES.map(m => `<tr><td data-l="Mode"><b>${m.name}</b></td><td data-l="Cases de l'autre">${yesno(m.showPartner)}${m.detailed ? ', raison du problème' : ''}</td><td data-l="Secrets / posés" class="n">${m.per} / ${m.open}</td><td data-l="Jetons / questions" class="n">${m.lives} / ${m.qs}</td><td data-l="Région terminée">${m.regionBonus ? '+1 jeton' : 'rien'}</td></tr>`).join('');
+  }
+  renderModes();
+  $('name').value = store.name || '';
+  if (!ONLINE) $('onlineCard').innerHTML = '<h3>En ligne, chacun chez soi</h3><p>Le jeu en salon fonctionne sur la version hébergée (serveur Render). Ici, jouez sur le même écran.</p>';
+
+  function show(screen) {
+    S.screen = screen;
+    $('lobby').hidden = screen !== 'lobby';
+    $('wait').hidden = screen !== 'wait';
+    $('game').hidden = screen !== 'game';
+    $('stat').hidden = screen !== 'game';
+    $('rules').hidden = screen !== 'lobby';
+  }
+
+  // ---------- Vue courante ----------
+  const isLocal = () => !!S.local;
+  function view() {
+    if (S.local) return L.view(S.local.st, S.local.phase === 'play' ? S.local.st.cur : S.local.st.cur);
+    return S.net && S.net.view;
+  }
+  const me = () => (S.local ? S.local.st.cur : S.net && S.net.me);
+  const secretsShown = () => (S.local ? S.local.phase === 'play' : !!(S.net && S.net.view));
+  const canAct = () => {
+    const v = view();
+    if (!v || v.status !== 'play') return false;
+    return S.local ? S.local.phase === 'play' : v.cur === S.net.me;
+  };
+  const noteKey = () => (S.local ? 'L' + me() : S.net ? S.net.code + me() : 'x');
+  const notes = () => (S.notes[noteKey()] = S.notes[noteKey()] || Array(81).fill(0));
+
+  // ---------- Rendu ----------
+  function cellHTML(i, v) {
+    const cls = ['cell'];
+    let t = '';
+    const showSec = secretsShown() && v.status === 'play';
+    const fiche = showSec ? new Map(v.fiche) : new Map();
+    const pc = showSec && v.partnerCells ? new Set(v.partnerCells) : new Set();
+    if (S.review && v.reveal) {
+      t = `<span class="dg">${v.reveal.sol[i]}</span>`;
+      if (v.reveal.fiche.A.includes(i)) cls.push('fA');
+      if (v.reveal.fiche.B.includes(i)) cls.push('fB');
+      cls.push(v.g[i] ? 'by-' + v.w[i] : 'miss');
+      return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${L.where(i)}">${t}</button>`;
+    }
+    if (v.g[i]) { t = `<span class="dg">${v.g[i]}</span>`; cls.push('by-' + v.w[i]); }
+    else if (fiche.has(i)) t = `<span class="own" title="Sur ta fiche secrète">${fiche.get(i)}</span>`;
+    else {
+      const n = showSec ? notes()[i] : 0;
+      if (n) t = `<span class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<span>${n & (1 << d) ? d : ''}</span>`).join('')}</span>`;
+      if (pc.has(i)) cls.push('partner', 'p' + L.other(me()));
+    }
+    if (showSec && S.sel >= 0) {
+      const s = S.sel, q = L.other(me());
+      if (q === 'A' && L.R(i) === L.R(s)) cls.push('hA');
+      else if (q === 'B' && L.C(i) === L.C(s)) cls.push('hB');
+      else if (L.same(i, s)) cls.push('hl');
+    }
+    if (S.d && (v.g[i] === S.d || fiche.get(i) === S.d)) cls.push('same');
+    if (i === S.sel && showSec) cls.push('sel');
+    if (i === S.warn) cls.push('warn');
+    const last = v.log[v.log.length - 1];
+    if (i === S.freshCell) cls.push('last');
+    return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${L.where(i)}${v.g[i] ? ', ' + v.g[i] : ''}">${t}</button>`;
+  }
+
+  function render() {
+    if (S.screen !== 'game') return;
+    const v = view();
+    if (!v) return;
+    const M = L.modeById(v.mode), p = me(), q = L.other(p), act = canAct();
+    const lastE = v.log[v.log.length - 1];
+    S.freshCell = lastE && v.log.length > S.seen && lastE.type === 'place' && lastE.answer === 'ok' ? lastE.cell : -1;
+    // plateau
+    $('board').innerHTML = [...Array(9).keys()].map(b => `<div class="box" data-b="${b}">${L.regionCells(b).map(i => cellHTML(i, v)).join('')}</div>`).join('');
+    // statut
+    $('sMode').textContent = M.name;
+    $('sTurn').textContent = v.turn;
+    $('sQs').textContent = M.qs ? v.qs : '–';
+    const lost = S.livesSeen !== null && v.lives < S.livesSeen ? v.lives : -1;
+    $('sLives').innerHTML = [...Array(v.max).keys()].map(k => `<span class="${k < v.lives ? 'f' : ''} ${k === lost ? 'lost' : ''}"></span>`).join('');
+    S.livesSeen = v.lives;
+    $('sRoomBox').hidden = !S.net;
+    if (S.net) $('sRoom').textContent = S.net.code;
+    // bandeau en ligne
+    const ban = $('banner');
+    if (S.net) {
+      const other = S.net.players && S.net.players[q];
+      ban.hidden = !(other && !other.online) && !S.net.closed;
+      ban.textContent = S.net.closed ? 'Connexion perdue, reconnexion…' : `${other ? other.name : 'Ton partenaire'} s'est déconnecté. Il peut revenir avec le code ${S.net.code}.`;
+    } else ban.hidden = true;
+    // panneau
+    const names = S.net && S.net.players ? S.net.players : null;
+    const nm = x => (names && names[x] ? `${esc(names[x].name)} (${x})` : x);
+    $('pTok').className = 'token ' + (S.local ? v.cur : p);
+    if (v.status !== 'play') { $('pTitle').textContent = v.status === 'won' ? 'Grille complète !' : 'Partie perdue'; $('pSub').textContent = 'Voir les options sur le plateau.'; }
+    else if (S.local) { $('pTitle').innerHTML = `${v.cur} joue`; $('pSub').textContent = `Tu es gardien des ${L.axisName(v.cur)}s. ${L.other(v.cur)} répond pour les ${L.axisName(L.other(v.cur))}s de sa fiche.`; }
+    else if (act) { $('pTitle').textContent = 'À toi de jouer'; $('pSub').innerHTML = `Tu es ${nm(p)}, gardien des ${L.axisName(p)}s. ${nm(q)} répond pour les ${L.axisName(q)}s.`; }
+    else { $('pTitle').innerHTML = `${nm(v.cur)} réfléchit…`; $('pSub').innerHTML = `Tu es ${nm(p)}, gardien des ${L.axisName(p)}s. Tu peux préparer tes notes au crayon.`; }
+    $('pHint').textContent = act || (S.net && v.status === 'play') ? hint(v, q, M) : '';
+    const counts = Array(10).fill(0);
+    v.g.forEach(d => counts[d]++);
+    const padOn = secretsShown() && v.status === 'play' && (act || S.pencil);
+    $('pad').className = 'pad' + (S.pencil ? ' pencil' : '');
+    $('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}" aria-pressed="${!S.pencil && S.d === d}" class="${counts[d] >= 9 ? 'done' : ''}" ${padOn ? '' : 'disabled'}>${d}</button>`).join('');
+    $('aPlace').disabled = $('aErase').disabled = $('aPass').disabled = !act;
+    $('aAsk').disabled = !act || !v.qs;
+    $('aAsk').textContent = M.qs ? `Question (${v.qs})` : 'Question';
+    $('aAsk').hidden = !M.qs;
+    $('aPencil').setAttribute('aria-pressed', S.pencil);
+    $('aPencil').disabled = !(secretsShown() && v.status === 'play');
+    $('msg').textContent = S.msg;
+    $('legend').innerHTML = S.review ? '<span style="--c:var(--a-bg)">fiche de A</span><span style="--c:var(--b-bg)">fiche de B</span><span style="--c:var(--line)">chiffres en gris : non trouvés</span>'
+      : v.partnerCells && v.status === 'play' && secretsShown() ? `<span style="--c:var(--${q === 'A' ? 'a' : 'b'})">petit carré rayé : case secrète de ${q}</span>` : '';
+    $('log').innerHTML = v.log.length ? v.log.slice().reverse().map(e => `<li class="${e.answer === 'ok' ? 'ok' : e.answer === 'probleme' ? 'ko' : ''}"><small>Tour ${e.turn}</small>${esc(e.text)}</li>`).join('') : '<li>Rien pour l\'instant. A commence.</li>';
+    renderCover(v);
+    // animations : nouveau coup reçu
+    if (S.seen !== -1 && v.log.length > S.seen && !S.local) stamp(v.log[v.log.length - 1]);
+    if (v.log.length > S.seen && S.seen !== -1) {
+      const e = v.log[v.log.length - 1];
+      if (e.bonus) { const bx = $('board').querySelector(`[data-b="${L.X(e.cell)}"]`); if (bx) bx.classList.add('glow'); }
+    }
+    S.seen = v.log.length;
+  }
+
+  function hint(v, q, M) {
+    if (S.pencil) return 'Mode crayon : touche une case vide puis des chiffres pour noter tes déductions. Les notes ne sont visibles que par toi.';
+    if (S.sel < 0) return 'Choisis une case, puis un chiffre.';
+    const line = q === 'A' ? L.R(S.sel) + 1 : L.C(S.sel) + 1;
+    return `Case ${L.where(S.sel)}${S.d ? ' · chiffre ' + S.d : ''}. ${q} vérifiera sa ${L.axisName(q)} ${line}.` + (M.qs ? ` Question possible : « un ${S.d || '…'} dans ta ${L.axisName(q)} ${line} ? »` : '');
+  }
+
+  function stamp(e) {
+    const txt = { ok: 'OK', probleme: 'Problème', oui: 'Oui', non: 'Non', efface: 'Effacé', passe: 'Passe' }[e.answer];
+    const cls = e.answer === 'ok' || e.answer === 'oui' ? 'ok' : e.answer === 'probleme' ? 'ko' : '';
+    $('stampBox').innerHTML = `<div class="stamp ${cls}">${txt}</div>`;
+  }
+
+  function renderCover(v) {
+    const c = $('cover');
+    let h = '';
+    c.className = 'cover';
+    if (v.status !== 'play' && !S.review) {
+      const win = v.status === 'won';
+      h = `<div class="big ${win ? 'ok' : 'ko'}">${win ? 'Gagné !' : 'Perdu'}</div>
+        <p>${win ? `Grille complète en ${v.turn} tours, avec ${v.lives} jeton${v.lives > 1 ? 's' : ''} d'erreur en réserve.` : "Plus de jetons d'erreur. La solution vous attend."}</p>
+        <div class="acts2"><button class="btn" id="cReview">Voir la solution</button><button class="btn main" id="cAgain">Rejouer (${L.modeById(v.mode).name})</button><button class="btn" id="cModes">Changer de mode</button></div>`;
+    } else if (S.review) {
+      c.hidden = true; return;
+    } else if (S.local && S.local.phase === 'hidden') {
+      h = `<p>Tour ${v.turn}</p><span class="token ${v.cur}" style="width:64px;height:64px"></span><h2>Au tour de ${v.cur}</h2>
+        <p>${L.other(v.cur)}, détourne les yeux : ${v.cur} va voir sa fiche secrète.</p>
+        <button class="btn main" id="cReveal">Je suis ${v.cur}, afficher ma fiche</button>`;
+    } else if (S.local && S.local.phase === 'result') {
+      const e = S.local.last;
+      const cls = e.answer === 'ok' || e.answer === 'oui' ? 'ok' : e.answer === 'probleme' ? 'ko' : '';
+      const txt = { ok: 'OK', probleme: 'Problème', oui: 'Oui', non: 'Non', efface: 'Effacé', passe: 'Passe' }[e.answer];
+      h = `<div class="big ${cls}">${txt}</div><p>${esc(e.text)}</p><button class="btn main" id="cPass">Passer la main à ${v.cur}</button>`;
+    }
+    c.hidden = !h;
+    if (h) c.innerHTML = h;
+  }
+
+  // ---------- Actions ----------
+  function doAction(a) {
+    if (!canAct()) return;
+    if (a.type === 'ask') {
+      if (S.sel < 0 || !S.d) { S.msg = `Choisis une case et un chiffre : la question porte sur la ${L.axisName(L.other(me()))} de cette case.`; return render(); }
+      a = { type: 'ask', line: L.other(me()) === 'A' ? L.R(S.sel) : L.C(S.sel), digit: S.d };
+    } else if (a.type === 'place') a = { type: 'place', cell: S.sel, digit: S.d };
+    else if (a.type === 'erase') a = { type: 'erase', cell: S.sel };
+    S.msg = ''; S.warn = -1;
+    if (S.local) {
+      const r = L.apply(S.local.st, S.local.st.cur, a);
+      if (r.error) { S.msg = r.error; S.warn = r.cell === undefined ? -1 : r.cell; return render(); }
+      if (a.type === 'place' && r.entry.answer === 'ok') notes()[a.cell] = 0;
+      S.local.last = r.entry;
+      S.local.phase = S.local.st.status === 'play' ? 'result' : 'play';
+      S.sel = -1; S.d = 0; S.pencil = false;
+      render();
+    } else {
+      if (a.type === 'place') S.pendingClear = a.cell;
+      sendNet({ t: 'action', action: a });
+    }
+  }
+
+  function startLocal() {
+    S.net && closeNet();
+    S.local = { st: L.newGame(S.mode), phase: 'hidden', last: null };
+    resetUI();
+    show('game'); render();
+  }
+  function resetUI() { S.sel = -1; S.d = 0; S.pencil = false; S.warn = -1; S.msg = ''; S.notes = {}; S.seen = -1; S.livesSeen = null; S.review = false; $('stampBox').innerHTML = ''; }
+
+  // ---------- Réseau ----------
+  function connect(first) {
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    S.net.ws = ws;
+    ws.onopen = () => { S.net.closed = false; ws.send(JSON.stringify(first())); };
+    ws.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.t === 'joined') {
+        S.net.code = m.code; S.net.me = m.me; S.net.token = m.token;
+        store.rooms = store.rooms || {}; store.rooms[m.code] = { token: m.token, at: Date.now() }; save();
+        history.replaceState(null, '', '#salon-' + m.code);
+      } else if (m.t === 'state') {
+        S.net.players = m.players;
+        const fresh = m.view && (!S.net.view || m.view.log.length < S.net.view.log.length);
+        if (fresh) { const keep = S.notes; resetUI(); S.notes = m.view.log.length ? keep : {}; }
+        S.net.view = m.view;
+        if (S.pendingClear !== undefined && m.view && m.view.g[S.pendingClear]) { S.notes[noteKey()] && (S.notes[noteKey()][S.pendingClear] = 0); }
+        S.pendingClear = undefined;
+        if (m.view && m.view.log.length) { const last = m.view.log[m.view.log.length - 1]; if (last.by === S.net.me) { S.sel = -1; S.d = 0; } }
+        if (!m.view) { show('wait'); $('wCode').textContent = m.code; $('wLink').textContent = shareLink(m.code); }
+        else { if (S.screen !== 'game') show('game'); render(); }
+      } else if (m.t === 'error') {
+        if (m.fatal) { $('lobbyErr').textContent = m.msg; closeNet(); show('lobby'); return; }
+        S.msg = m.msg; S.warn = m.cell === undefined ? -1 : m.cell; render();
+      } else if (m.t === 'kicked') { S.net.closed = true; S.net.dead = true; $('lobbyErr').textContent = m.msg; closeNet(); show('lobby'); }
+    };
+    ws.onclose = () => {
+      if (!S.net || S.net.ws !== ws || S.net.dead) return;
+      S.net.closed = true; render();
+      setTimeout(() => { if (S.net && S.net.ws === ws && S.net.code) connect(() => ({ t: 'join', code: S.net.code, token: S.net.token })); }, 1500);
+    };
+  }
+  const sendNet = m => { if (S.net && S.net.ws && S.net.ws.readyState === 1) S.net.ws.send(JSON.stringify(m)); else { S.msg = 'Connexion en cours, réessaie dans un instant.'; render(); } };
+  function closeNet() { if (!S.net) return; const ws = S.net.ws; S.net.dead = true; S.net = null; try { ws && ws.send(JSON.stringify({ t: 'leave' })); ws && ws.close(); } catch (e) { /* déjà fermé */ } history.replaceState(null, '', location.pathname); }
+  const shareLink = code => location.origin + location.pathname + '#salon-' + code;
+  function online(first) { S.local = null; resetUI(); S.net = { ws: null, code: null, me: null, players: null, view: null }; connect(first); }
+  const myName = () => { const n = $('name').value.trim().slice(0, 20); store.name = n; save(); return n; };
+
+  // ---------- Évènements ----------
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    const v = view();
+    if (t.dataset.mode) { S.mode = t.dataset.mode; store.mode = S.mode; save(); renderModes(); return; }
+    if (t.dataset.i !== undefined && S.screen === 'game') {
+      if (!secretsShown() || !v || v.status !== 'play') return;
+      S.sel = +t.dataset.i; S.warn = -1; S.msg = ''; render(); return;
+    }
+    if (t.dataset.d) {
+      const d = +t.dataset.d;
+      if (S.pencil) {
+        if (S.sel < 0 || v.g[S.sel] || new Map(v.fiche).has(S.sel)) { S.msg = 'Choisis une case vide pour y noter des chiffres.'; return render(); }
+        notes()[S.sel] ^= 1 << d;
+      } else S.d = S.d === d ? 0 : d;
+      S.warn = -1; S.msg = ''; render(); return;
+    }
+    switch (t.id) {
+      case 'home': if (S.screen === 'game' && view() && view().status === 'play' && !confirmQuit(t)) return; closeNet(); S.local = null; show('lobby'); break;
+      case 'bLocal': startLocal(); break;
+      case 'bCreate': $('lobbyErr').textContent = ''; online(() => ({ t: 'create', mode: S.mode, name: myName() })); break;
+      case 'bJoin': {
+        const code = $('joinCode').value.trim().toUpperCase();
+        if (code.length !== 4) { $('lobbyErr').textContent = 'Le code fait 4 caractères.'; return; }
+        $('lobbyErr').textContent = '';
+        const tok = store.rooms && store.rooms[code] && store.rooms[code].token;
+        online(() => ({ t: 'join', code, name: myName(), token: tok }));
+        break;
+      }
+      case 'bCopy': try { navigator.clipboard.writeText($('wLink').textContent).then(() => { t.textContent = 'Lien copié'; }, () => { t.textContent = 'Copie impossible : sélectionne le lien'; }); } catch (err) { t.textContent = 'Copie impossible : sélectionne le lien'; } break;
+      case 'bLeave': closeNet(); show('lobby'); break;
+      case 'aPlace': doAction({ type: 'place' }); break;
+      case 'aAsk': doAction({ type: 'ask' }); break;
+      case 'aErase': doAction({ type: 'erase' }); break;
+      case 'aPass': doAction({ type: 'pass' }); break;
+      case 'aPencil': S.pencil = !S.pencil; S.msg = ''; render(); break;
+      case 'aQuit': if (view() && view().status === 'play' && !confirmQuit(t)) return; closeNet(); S.local = null; show('lobby'); break;
+      case 'cReveal': S.local.phase = 'play'; render(); break;
+      case 'cPass': S.local.phase = 'hidden'; render(); break;
+      case 'cReview': S.review = true; render(); break;
+      case 'cAgain': if (S.local) startLocal(); else { resetUI(); sendNet({ t: 'rematch', mode: view().mode }); } break;
+      case 'cModes': closeNet(); S.local = null; show('lobby'); window.scrollTo(0, 0); break;
+    }
+  });
+  // Double clic pour quitter une partie en cours (pas de boîte de dialogue dans un cadre isolé).
+  function confirmQuit(t) {
+    if (t.dataset.c) { delete t.dataset.c; return true; }
+    t.dataset.c = 1; const old = t.textContent; t.textContent = 'Confirmer : quitter ?';
+    setTimeout(() => { if (t.dataset.c) { delete t.dataset.c; t.textContent = old; } }, 3500);
+    return false;
+  }
+  document.addEventListener('keydown', e => {
+    if (S.screen !== 'game' || /input|textarea/i.test(e.target.tagName)) return;
+    const v = view();
+    if (!v || v.status !== 'play' || !secretsShown()) return;
+    if (/^[1-9]$/.test(e.key)) { const b = $('pad').querySelector(`[data-d="${e.key}"]`); if (b && !b.disabled) b.click(); return; }
+    const mv = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (mv) { e.preventDefault(); S.sel = S.sel < 0 ? 40 : Math.min(80, Math.max(0, S.sel + mv)); render(); }
+    else if (e.key === 'Enter') doAction({ type: 'place' });
+    else if (e.key === 'Backspace' || e.key === 'Delete') doAction({ type: 'erase' });
+    else if (e.key === 'n' || e.key === 'N') { S.pencil = !S.pencil; render(); }
+  });
+  $('joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+
+  // Lien d'invitation : #salon-ABCD
+  const m = /^#salon-([A-Z0-9]{4})$/.exec(location.hash);
+  if (m && ONLINE) {
+    $('joinCode').value = m[1];
+    const tok = store.rooms && store.rooms[m[1]] && store.rooms[m[1]].token;
+    if (tok) online(() => ({ t: 'join', code: m[1], token: tok }));
+    else { $('lobbyErr').textContent = `Invitation au salon ${m[1]} : indique ton prénom puis « Rejoindre ».`; $('name').focus(); }
+  }
+  show('lobby');
+}
